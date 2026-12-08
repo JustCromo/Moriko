@@ -126,6 +126,7 @@ class ActorCase(unittest.TestCase):
         self.actor = Actor(self.sprites, scale=3, side_margin=24, walk_speed=14,
                            rng=random.Random(1))
         self.actor.resize(1920)
+        self.actor.next_butterfly = float("inf")    # farfalle solo nei test dedicati
         self.now = 1000.0
 
     def run_for(self, seconds, dt=0.05):

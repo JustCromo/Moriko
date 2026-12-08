@@ -1819,6 +1819,160 @@
       "fps": 1,
       "loop": false,
       "description": "gioco della raccolta: ghianda che cade"
+    },
+    "butterfly": {
+      "file": "objects/butterfly.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "description": "farfallina che sbatte le ali, di lato, guarda a destra"
+    },
+    "plant_1": {
+      "file": "objects/plant_1.png",
+      "frame_size": [
+        16,
+        24
+      ],
+      "frames": 2,
+      "fps": 2,
+      "loop": true,
+      "description": "orto: seme appena piantato"
+    },
+    "plant_2": {
+      "file": "objects/plant_2.png",
+      "frame_size": [
+        16,
+        24
+      ],
+      "frames": 2,
+      "fps": 2,
+      "loop": true,
+      "description": "orto: germoglio con due foglioline"
+    },
+    "plant_3": {
+      "file": "objects/plant_3.png",
+      "frame_size": [
+        16,
+        24
+      ],
+      "frames": 2,
+      "fps": 2,
+      "loop": true,
+      "description": "orto: piantina con bocciolo chiuso"
+    },
+    "plant_4": {
+      "file": "objects/plant_4.png",
+      "frame_size": [
+        16,
+        24
+      ],
+      "frames": 2,
+      "fps": 2,
+      "loop": true,
+      "description": "orto: fiore sbocciato"
+    },
+    "plant_thirsty": {
+      "file": "objects/plant_thirsty.png",
+      "frame_size": [
+        16,
+        24
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "da disegnare SOPRA la pianta quando ha sete: terra secca e gocciolina"
+    },
+    "watering_can": {
+      "file": "objects/watering_can.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 2,
+      "fps": 4,
+      "loop": true,
+      "description": "annaffiatoio che versa"
+    },
+    "book": {
+      "file": "objects/book.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 2,
+      "fps": 2,
+      "loop": true,
+      "description": "libro delle favole aperto"
+    },
+    "treasure_pebble": {
+      "file": "objects/treasure_pebble.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "tesoretto: pebble"
+    },
+    "treasure_feather": {
+      "file": "objects/treasure_feather.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "tesoretto: feather"
+    },
+    "treasure_flower": {
+      "file": "objects/treasure_flower.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "tesoretto: flower"
+    },
+    "treasure_pinecone": {
+      "file": "objects/treasure_pinecone.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "tesoretto: pinecone"
+    },
+    "treasure_clover": {
+      "file": "objects/treasure_clover.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "tesoretto: clover"
+    },
+    "treasure_crystal": {
+      "file": "objects/treasure_crystal.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "tesoretto: crystal"
     }
   },
   "icons": {
@@ -1877,6 +2031,41 @@
         16,
         16
       ]
+    },
+    "garden": {
+      "file": "icons/garden.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "story": {
+      "file": "icons/story.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "seed": {
+      "file": "icons/seed.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "watering_can": {
+      "file": "icons/watering_can.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "bloom": {
+      "file": "icons/bloom.png",
+      "size": [
+        16,
+        16
+      ]
     }
   },
   "lines": {
@@ -1908,6 +2097,90 @@
         "great": "kirarin",
         "normal": "iwamaru",
         "neglected": "sabikko"
+      }
+    }
+  },
+  "backgrounds": {
+    "size": [
+      75,
+      100
+    ],
+    "ground_y": 88,
+    "landscapes": {
+      "bosco": {
+        "line": "muschio",
+        "seasons": {
+          "spring": {
+            "day": "backgrounds/bosco_spring_day.png",
+            "dusk": "backgrounds/bosco_spring_dusk.png",
+            "night": "backgrounds/bosco_spring_night.png"
+          },
+          "summer": {
+            "day": "backgrounds/bosco_summer_day.png",
+            "dusk": "backgrounds/bosco_summer_dusk.png",
+            "night": "backgrounds/bosco_summer_night.png"
+          },
+          "autumn": {
+            "day": "backgrounds/bosco_autumn_day.png",
+            "dusk": "backgrounds/bosco_autumn_dusk.png",
+            "night": "backgrounds/bosco_autumn_night.png"
+          },
+          "winter": {
+            "day": "backgrounds/bosco_winter_day.png",
+            "dusk": "backgrounds/bosco_winter_dusk.png",
+            "night": "backgrounds/bosco_winter_night.png"
+          }
+        }
+      },
+      "ruscello": {
+        "line": "ruscello",
+        "seasons": {
+          "spring": {
+            "day": "backgrounds/ruscello_spring_day.png",
+            "dusk": "backgrounds/ruscello_spring_dusk.png",
+            "night": "backgrounds/ruscello_spring_night.png"
+          },
+          "summer": {
+            "day": "backgrounds/ruscello_summer_day.png",
+            "dusk": "backgrounds/ruscello_summer_dusk.png",
+            "night": "backgrounds/ruscello_summer_night.png"
+          },
+          "autumn": {
+            "day": "backgrounds/ruscello_autumn_day.png",
+            "dusk": "backgrounds/ruscello_autumn_dusk.png",
+            "night": "backgrounds/ruscello_autumn_night.png"
+          },
+          "winter": {
+            "day": "backgrounds/ruscello_winter_day.png",
+            "dusk": "backgrounds/ruscello_winter_dusk.png",
+            "night": "backgrounds/ruscello_winter_night.png"
+          }
+        }
+      },
+      "collina": {
+        "line": "roccia",
+        "seasons": {
+          "spring": {
+            "day": "backgrounds/collina_spring_day.png",
+            "dusk": "backgrounds/collina_spring_dusk.png",
+            "night": "backgrounds/collina_spring_night.png"
+          },
+          "summer": {
+            "day": "backgrounds/collina_summer_day.png",
+            "dusk": "backgrounds/collina_summer_dusk.png",
+            "night": "backgrounds/collina_summer_night.png"
+          },
+          "autumn": {
+            "day": "backgrounds/collina_autumn_day.png",
+            "dusk": "backgrounds/collina_autumn_dusk.png",
+            "night": "backgrounds/collina_autumn_night.png"
+          },
+          "winter": {
+            "day": "backgrounds/collina_winter_day.png",
+            "dusk": "backgrounds/collina_winter_dusk.png",
+            "night": "backgrounds/collina_winter_night.png"
+          }
+        }
       }
     }
   }

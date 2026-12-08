@@ -134,6 +134,10 @@ ACTIVITIES = (
     ("pet", "happy", "heart", "head"),
     ("medicine", "sick", "medicine", "mouth"),
     ("poop", "idle", "poop", "side"),
+    ("garden", "happy", "plant_4", "side"),
+    ("story", "happy", "book", "mouth"),
+    ("butterfly", "look", "butterfly", "above"),
+    ("treasures", "happy", "treasure_crystal", "head"),
 )
 
 

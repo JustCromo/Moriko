@@ -90,6 +90,9 @@ water_hours = 24           # un'annaffiata basta per tante ore
 happiness = 3              # felicità quando annaffiate insieme
 harvest_happiness = 15     # felicità quando raccogliete il fiore
 
+[seasons]                  # calendario del bosco, inventato: le stagioni cambiano da sole
+days = 7                   # quanti giorni dura ogni stagione (un giro completo: 4 volte tanto)
+
 [treasures]                # tesoretti che trova da solo (sassolini, piume...)
 per_day = 1                # in media al giorno, da sveglio e in salute
 

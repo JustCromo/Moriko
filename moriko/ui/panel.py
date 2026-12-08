@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-from .gtk_common import PixelImage, StateWatcher, report_once  # carica GTK per primo
+from .gtk_common import Backdrop, PixelImage, StateWatcher, report_once, texture  # GTK per primo
 from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from .. import lines as lines_mod
@@ -405,11 +405,13 @@ class Panel:
         self.screen = Gtk.Overlay(css_classes=["moriko-screen", "day"],
                                   overflow=Gtk.Overflow.HIDDEN)
         self.screen.set_size_request(SCREEN_W, -1)
+        self.backdrop = Backdrop(PORTRAIT_SCALE)
+        painted = bool(self.sprites.backgrounds)     # paesaggi in pixel art negli sprite
         ground = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         ground.append(Gtk.Box(vexpand=True))
         ground.append(Gtk.Box(css_classes=["moriko-grass"]))
-        self.screen.set_child(ground)
-        decos = [
+        self.screen.set_child(self.backdrop if painted else ground)
+        decos = [] if painted else [
             _deco("tree far", 96, 96, 0, GRASS + 18, True),        # alberi lontani
             _deco("tree far", 80, 80, 236, GRASS + 30, True),
             _deco("trunk", 12, 34, 24, GRASS - 4, True),           # albero a sinistra
@@ -419,14 +421,21 @@ class Panel:
             _deco("stem", 10, 14, 216, GRASS - 16, True),          # funghetto
             _deco("cap", 26, 16, 208, GRASS - 4, True),
         ]
-        decos += [_deco(f"flower {c}", 7, 7, x, 10 + (x % 3) * 8, True) for c, x in FLOWERS]
-        decos += [_deco(f"firefly {c}", 6, 6, x, y) for c, x, y in FIREFLIES]
+        if not painted:      # sprite vecchi senza paesaggi: la radura disegnata col CSS
+            decos += [_deco(f"flower {c}", 7, 7, x, 10 + (x % 3) * 8, True) for c, x in FLOWERS]
+            decos += [_deco(f"firefly {c}", 6, 6, x, y) for c, x, y in FIREFLIES]
         for d in decos:
             self.screen.add_overlay(d)
         self.portrait = PixelImage(scale=PORTRAIT_SCALE)
         self.portrait.set_valign(Gtk.Align.END)
         # piedi sul prato: l'ancora degli sprite è 2 px sopra il fondo del fotogramma
-        self.portrait.set_margin_bottom(GRASS - 2 * PORTRAIT_SCALE - 16)
+        below_feet = (self.sprites.frame_size[1] - self.sprites.anchor[1]) * PORTRAIT_SCALE
+        if painted:          # sulla riga del terreno del paesaggio
+            bh = self.sprites.bg_size[1]
+            self.portrait.set_margin_bottom((bh - self.sprites.ground_y) * PORTRAIT_SCALE
+                                            - below_feet)
+        else:
+            self.portrait.set_margin_bottom(GRASS - below_feet - 16)
         self.screen.add_overlay(self.portrait)
         bubble = Gtk.Box(spacing=6, css_classes=["moriko-bubble"], halign=Gtk.Align.START,
                          valign=Gtk.Align.START)
@@ -950,7 +959,32 @@ class Panel:
         anim = self.sprites.anim(*key)
         self.portrait.show_frame(anim.path, anim.frame_at(now - self._anim_start), anim.frames,
                                  anim.width, anim.height)
+        self._update_scene(now)
         return True
+
+    def _update_scene(self, now: float) -> None:
+        """Paesaggio della linea, della stagione e dell'ora; orticello sul prato a destra."""
+        view, sp = self.view, self.sprites
+        if view is None or not sp.backgrounds:
+            return
+        shown = st.theme_sky(self.cfg["app"]["theme"], view.sky)
+        moment = "night" if shown == "dark" else shown
+        bg = sp.background(view.line, view.season, moment)
+        items = []
+        bw, ground = sp.bg_size[0], sp.ground_y
+        plant = sp.objects.get(f"plant_{view.plant}") if view.plant else None
+        if plant is not None:
+            px, py = bw - plant.width - 4, ground + 2 - plant.height
+            items.append((texture(plant.path), plant.frame_at(now), plant.frames,
+                          plant.width, plant.height, px, py))
+            dry = sp.objects.get("plant_thirsty")
+            if view.thirsty and dry is not None:
+                items.append((texture(dry.path), 0, dry.frames, dry.width, dry.height, px, py))
+            can = sp.objects.get("watering_can")
+            if view.watering and can is not None:
+                items.append((texture(can.path), can.frame_at(now), can.frames, can.width,
+                              can.height, px - can.width // 2, py - can.height // 2))
+        self.backdrop.set_scene(bg, sp.bg_size, items, 0.35 if shown == "dark" else 0.0)
 
     # --- azioni ---------------------------------------------------------------
 
@@ -1017,9 +1051,16 @@ class Panel:
         while (child := self.treasure_box.get_first_child()) is not None:
             self.treasure_box.remove(child)
         for kind, n in found:
-            self.treasure_box.append(Gtk.Label(
-                label=f"{vm.TREASURE_EMOJI[kind]} {self.t('treasure.' + kind)} × {n}",
-                css_classes=["moriko-chip"]))
+            chip = Gtk.Box(spacing=6, css_classes=["moriko-chip"])
+            if f"treasure_{kind}" in self.sprites.objects:       # lo sprite del tesoretto
+                img = PixelImage(scale=2)
+                self._set_icon(img, f"obj:treasure_{kind}", 24)
+                chip.append(img)
+                text = f"{self.t('treasure.' + kind)} × {n}"
+            else:                                                # sprite vecchi: l'emoji
+                text = f"{vm.TREASURE_EMOJI[kind]} {self.t('treasure.' + kind)} × {n}"
+            chip.append(Gtk.Label(label=text))
+            self.treasure_box.append(chip)
         if not found:
             self.treasure_box.append(Gtk.Label(label=self.t("treasures.empty"), xalign=0,
                                                wrap=True, css_classes=["moriko-dim"]))

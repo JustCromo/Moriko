@@ -63,9 +63,15 @@ Riesci a completare la collezione di tutti e 15 gli spiritelli?
     <td align="center"><img src="docs/images/activities/medicine.png" width="104"><br><b>Medicina</b><br><sub>quando non<br>si sente bene</sub></td>
     <td align="center">🎵<br><b>Piccole sorprese</b><br><sub>balla con la tua musica e si nasconde<br>a schermo intero (Hyprland)</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/images/activities/garden.png" width="104"><br><b>Orticello</b><br><sub>pianta un seme e annaffialo<br>finché fiorisce</sub></td>
+    <td align="center"><img src="docs/images/activities/story.png" width="104"><br><b>Buonanotte</b><br><sub>ogni sera<br>una favola</sub></td>
+    <td align="center"><img src="docs/images/activities/butterfly.png" width="104"><br><b>Farfalle</b><br><sub>ogni tanto ne passa una:<br>lui la rincorre</sub></td>
+    <td align="center"><img src="docs/images/activities/treasures.png" width="104"><br><b>Tesoretti</b><br><sub>sassolini, piume, quadrifogli…<br>per la tua collezione</sub></td>
+  </tr>
 </table>
 
-**E poi:** 🌱 un orticello da annaffiare insieme finché fiorisce · 💎 tesoretti che trova passeggiando (sassolini, piume, quadrifogli…) per la tua collezione · 🌙 la storia della buonanotte ogni sera · 🍓 un cibo preferito segreto da scoprire.
+**E poi:** 🍓 un cibo preferito segreto da scoprire · 🌸 il bosco ha le sue stagioni, che cambiano ogni settimana, con un paesaggio per ogni famiglia.
 
 **Come si gioca:** Moriko passeggia sopra la dock. **Cliccalo** per una coccola, **tasto
 destro** per aprire l'app. L'app mostra i suoi bisogni (sazietà, felicità, igiene,
@@ -150,6 +156,9 @@ moriko pet                        una coccola
 moriko play ball|catch|guess      giochi (sul desktop)
 moriko nap                        un pisolino
 moriko light on|off               la luce di notte
+moriko garden plant|water|harvest l'orticello
+moriko story                      la storia della buonanotte
+moriko treasures                  i tesoretti trovati
 moriko vacation on|off            la baby-sitter del bosco (il tempo si ferma)
 moriko backup FILE / restore FILE salva o ripristina lo spiritello
 moriko album                      gli spiritelli che hai cresciuto

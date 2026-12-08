@@ -63,9 +63,15 @@ Al final de su vida se despide y entra en tu **álbum**. Luego te espera un huev
     <td align="center"><img src="docs/images/activities/medicine.png" width="104"><br><b>Medicina</b><br><sub>cuando no<br>se encuentra bien</sub></td>
     <td align="center">🎵<br><b>Pequeñas sorpresas</b><br><sub>baila con tu música y se esconde<br>en pantalla completa (Hyprland)</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/images/activities/garden.png" width="104"><br><b>Huertito</b><br><sub>planta una semilla y riégala<br>hasta que florezca</sub></td>
+    <td align="center"><img src="docs/images/activities/story.png" width="104"><br><b>Cuento</b><br><sub>cada noche,<br>un cuento</sub></td>
+    <td align="center"><img src="docs/images/activities/butterfly.png" width="104"><br><b>Mariposas</b><br><sub>de vez en cuando pasa una:<br>¡a perseguirla!</sub></td>
+    <td align="center"><img src="docs/images/activities/treasures.png" width="104"><br><b>Tesoritos</b><br><sub>piedrecitas, plumas, tréboles…<br>para tu colección</sub></td>
+  </tr>
 </table>
 
-**Y además:** 🌱 un huertito que regar juntos hasta que florezca · 💎 tesoritos que encuentra paseando (piedrecitas, plumas, tréboles…) para tu colección · 🌙 el cuento de buenas noches cada tarde · 🍓 una comida favorita secreta por descubrir.
+**Y además:** 🍓 una comida favorita secreta por descubrir · 🌸 el bosque tiene sus propias estaciones, que cambian cada semana, con un paisaje para cada familia.
 
 **Cómo se juega:** Moriko pasea encima del dock. **Haz clic** para darle un mimo, **clic
 derecho** para abrir la app. La app muestra sus necesidades (saciedad, felicidad, higiene,
@@ -150,6 +156,9 @@ moriko pet                        un mimo
 moriko play ball|catch|guess      juegos (en el escritorio)
 moriko nap                        una siesta
 moriko light on|off               la luz de noche
+moriko garden plant|water|harvest el huertito
+moriko story                      un cuento de buenas noches
+moriko treasures                  los tesoritos encontrados
 moriko vacation on|off            la niñera del bosque (el tiempo se detiene)
 moriko backup FILE / restore FILE guarda o restaura tu espíritu
 moriko album                      los espíritus que has criado

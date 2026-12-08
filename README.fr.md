@@ -63,9 +63,15 @@ t'attend. Arriveras-tu à compléter la collection des 15 esprits ?
     <td align="center"><img src="docs/images/activities/medicine.png" width="104"><br><b>Médicament</b><br><sub>quand il ne se<br>sent pas bien</sub></td>
     <td align="center">🎵<br><b>Petites surprises</b><br><sub>il danse sur ta musique et se cache<br>en plein écran (Hyprland)</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/images/activities/garden.png" width="104"><br><b>Potager</b><br><sub>plante une graine et arrose-la<br>jusqu'à ce qu'elle fleurisse</sub></td>
+    <td align="center"><img src="docs/images/activities/story.png" width="104"><br><b>Histoire du soir</b><br><sub>chaque soir,<br>un conte</sub></td>
+    <td align="center"><img src="docs/images/activities/butterfly.png" width="104"><br><b>Papillons</b><br><sub>de temps en temps, un passe :<br>il le poursuit</sub></td>
+    <td align="center"><img src="docs/images/activities/treasures.png" width="104"><br><b>Trésors</b><br><sub>cailloux, plumes, trèfles…<br>pour ta collection</sub></td>
+  </tr>
 </table>
 
-**Et aussi :** 🌱 un petit potager à arroser ensemble jusqu'à ce qu'il fleurisse · 💎 des petits trésors qu'il trouve en se promenant (cailloux, plumes, trèfles…) pour ta collection · 🌙 une histoire pour s'endormir chaque soir · 🍓 un plat préféré secret à découvrir.
+**Et aussi :** 🍓 un plat préféré secret à découvrir · 🌸 la forêt a ses propres saisons, qui changent chaque semaine, avec un paysage pour chaque famille.
 
 **Comment jouer :** Moriko se promène au-dessus du dock. **Clique** dessus pour un câlin,
 **clic droit** pour ouvrir l'app. L'app montre ses besoins (satiété, bonheur, hygiène,
@@ -150,6 +156,9 @@ moriko pet                        un câlin
 moriko play ball|catch|guess      jeux (sur le bureau)
 moriko nap                        une sieste
 moriko light on|off               la lumière la nuit
+moriko garden plant|water|harvest le petit potager
+moriko story                      une histoire pour s'endormir
+moriko treasures                  les trésors trouvés
 moriko vacation on|off            la nounou de la forêt (le temps s'arrête)
 moriko backup FILE / restore FILE enregistre ou restaure ton esprit
 moriko album                      les esprits que tu as élevés

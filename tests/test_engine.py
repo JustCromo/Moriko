@@ -481,7 +481,7 @@ class ClockAbuse(EngineCase):
 
 
 class StatusView(EngineCase):
-    KEYS = {"schema", "notices", "spirit_id", "phase", "form", "line", "born_at", "age_seconds",
+    KEYS = {"schema", "notices", "spirit_id", "phase", "form", "line", "season", "born_at", "age_seconds",
             "phase_ends_at", "needs", "weight", "mood", "animation", "sick", "asleep",
             "napping", "nap_ends_at", "away", "away_since", "favorite_food", "garden", "story_told", "light_on", "poops", "care_mistakes", "alerts", "clock_behind", "left_at",
             "leave_reason", "events"}

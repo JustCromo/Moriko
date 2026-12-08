@@ -158,3 +158,63 @@ def report_once(t, seen: set, err: MorikoError) -> None:
     if err.code not in seen:
         seen.add(err.code)
         print(f"moriko: {t('error.' + err.code, **err.values)}", file=sys.stderr)
+
+
+class Backdrop(Gtk.Widget):
+    """Lo schermo dell'app disegnato in pixel art: il paesaggio (appoggiato in basso, alla
+    stessa scala dello spiritello) e sopra le cose del prato, come l'orticello.
+
+    `items` sono (texture, fotogramma, fotogrammi, larghezza, altezza, x, y) in pixel del
+    paesaggio; `dim` scurisce tutto (luce spenta)."""
+
+    def __init__(self, scale: int) -> None:
+        super().__init__()
+        self.scale = scale
+        self.bg: Path | None = None
+        self.bg_size = (75, 100)
+        self.items: list[tuple] = []
+        self.dim = 0.0
+        self._sky: dict[str, Gdk.RGBA] = {}
+        self.set_hexpand(True)
+        self.set_vexpand(True)
+
+    def set_scene(self, bg: Path | None, bg_size: tuple[int, int], items: list[tuple],
+                  dim: float) -> None:
+        scene = (bg, bg_size, items, dim)
+        if scene != (self.bg, self.bg_size, self.items, self.dim):
+            self.bg, self.bg_size, self.items, self.dim = scene
+            self.queue_draw()
+
+    def origin(self) -> tuple[float, float]:
+        """Dove cade l'angolo in alto a sinistra del paesaggio, nel widget."""
+        bw, bh = self.bg_size
+        return ((self.get_width() - bw * self.scale) / 2, self.get_height() - bh * self.scale)
+
+    def _sky_color(self, path: Path) -> Gdk.RGBA:
+        """Il colore del cielo in alto: riempie lo spazio se lo schermo è più alto."""
+        key = str(path)
+        if key not in self._sky:
+            from gi.repository import GdkPixbuf
+            pb = GdkPixbuf.Pixbuf.new_from_file(key)
+            px = pb.get_pixels()
+            i = (pb.get_width() // 2) * pb.get_n_channels()
+            c = Gdk.RGBA()
+            c.red, c.green, c.blue, c.alpha = px[i] / 255, px[i + 1] / 255, px[i + 2] / 255, 1
+            self._sky[key] = c
+        return self._sky[key]
+
+    def do_snapshot(self, snap):
+        if self.bg is None:
+            return
+        w, h = self.get_width(), self.get_height()
+        snap.append_color(self._sky_color(self.bg), Graphene.Rect().init(0, 0, w, h))
+        x0, y0 = self.origin()
+        bw, bh = self.bg_size
+        draw_frame(snap, texture(self.bg), 0, 1, bw, bh, x0, y0, self.scale)
+        for tex, frame, frames, fw, fh, x, y in self.items:
+            draw_frame(snap, tex, frame, frames, fw, fh, x0 + x * self.scale,
+                       y0 + y * self.scale, self.scale)
+        if self.dim > 0:
+            c = Gdk.RGBA()
+            c.red, c.green, c.blue, c.alpha = 0.04, 0.03, 0.12, self.dim
+            snap.append_color(c, Graphene.Rect().init(0, 0, w, h))

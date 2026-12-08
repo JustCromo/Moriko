@@ -64,9 +64,15 @@ waiting for you. Can you complete the collection of all 15 spirits?
     <td align="center"><img src="docs/images/activities/medicine.png" width="104"><br><b>Medicine</b><br><sub>when it feels<br>unwell</sub></td>
     <td align="center">🎵<br><b>Little surprises</b><br><sub>it dances to your music and hides<br>during fullscreen (Hyprland)</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/images/activities/garden.png" width="104"><br><b>Garden</b><br><sub>plant a seed and water it<br>until it blooms</sub></td>
+    <td align="center"><img src="docs/images/activities/story.png" width="104"><br><b>Bedtime story</b><br><sub>every evening,<br>a fairy tale</sub></td>
+    <td align="center"><img src="docs/images/activities/butterfly.png" width="104"><br><b>Butterflies</b><br><sub>now and then one flutters by:<br>it chases it</sub></td>
+    <td align="center"><img src="docs/images/activities/treasures.png" width="104"><br><b>Treasures</b><br><sub>pebbles, feathers, clovers…<br>for your collection</sub></td>
+  </tr>
 </table>
 
-**And there's more:** 🌱 a little garden to water together until it blooms · 💎 tiny treasures it finds on its walks (pebbles, feathers, four-leaf clovers…) for your collection · 🌙 a bedtime story every evening · 🍓 a secret favorite food to discover.
+**And there's more:** 🍓 a secret favorite food to discover · 🌸 the forest has its own seasons that change every week, with a landscape for each family.
 
 **How to play:** Moriko walks above your dock. **Click** it for a cuddle, **right-click**
 it to open the app. The app shows its needs (fullness, happiness, hygiene, energy, health)
@@ -151,6 +157,9 @@ moriko pet                        a cuddle
 moriko play ball|catch|guess      games (on the desktop)
 moriko nap                        a nap
 moriko light on|off               the light at night
+moriko garden plant|water|harvest the little garden
+moriko story                      a bedtime story
+moriko treasures                  the treasures it found
 moriko vacation on|off            the forest babysitter (time stops)
 moriko backup FILE / restore FILE save or restore your spirit
 moriko album                      the spirits you have raised

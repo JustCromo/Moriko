@@ -337,5 +337,16 @@
   "bubble.bloomed": "L'orticello è fiorito! 🌼",
   "bubble.story": "C'era una volta… ♥",
   "status.thirsty": "ha sete",
-  "status.favorite": "Cibo preferito: {food} ♥"
+  "status.favorite": "Cibo preferito: {food} ♥",
+  "status.season": "Stagione",
+  "status.season_left_1": "cambia domani",
+  "status.season_left_n": "cambia tra {days} giorni",
+  "season.spring": "Primavera",
+  "season.summer": "Estate",
+  "season.autumn": "Autunno",
+  "season.winter": "Inverno",
+  "bubble.season_spring": "È arrivata la primavera! 🌸",
+  "bubble.season_summer": "Che caldo, è estate! ☀️",
+  "bubble.season_autumn": "Cadono le foglie… è autunno 🍂",
+  "bubble.season_winter": "Brr, è arrivato l'inverno ❄️"
 }

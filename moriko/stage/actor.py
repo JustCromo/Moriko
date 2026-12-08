@@ -81,11 +81,11 @@ REACTIONS: dict[str, tuple[str, float, str | None]] = {
     "angry": ("angry", 2.0, None),
     "evolved": ("happy", 2.5, "heart"),
     "favorite": ("happy", 3.0, "heart"),     # il suo cibo preferito!
-    "story": ("happy", 2.0, "heart"),
+    "story": ("happy", 3.0, "book"),          # il libro delle favole davanti a lui
     "planted": ("happy", 1.2, None),
     "watered": ("happy", 1.5, "heart"),
     "harvested": ("happy", 2.5, "heart"),
-    "found": ("happy", 2.0, "heart"),        # ha trovato un tesoretto
+    "found": ("happy", 2.0, "treasure"),     # il tesoretto trovato, sopra la testa
     "fell_asleep": ("yawn", 1.5, None),      # sbadiglia, poi dorme
     "woke_up": ("stretch", 1.2, None),       # si sveglia e si stiracchia
 }
@@ -93,6 +93,13 @@ REACTIONS: dict[str, tuple[str, float, str | None]] = {
 ANIM_FALLBACK = {"dance": "happy", "yawn": "sleep", "stretch": "happy", "sit": "idle",
                  "sneeze": "idle", "scratch": "look"}
 HEAD_OVERLAYS = ("heart", "zzz")
+PLANT_AT = 0.93          # l'orticello: punto fisso della striscia (0 = sinistra, 1 = destra)
+WATERING = 2.5           # secondi in cui si vede l'annaffiatoio
+BUTTERFLY_FIRST = (90.0, 360.0)      # la prima farfalla arriva dopo un po'...
+BUTTERFLY_EVERY = (480.0, 1500.0)    # ...poi una ogni 8-25 minuti
+BUTTERFLY_SPEED = 10.0               # pixel dello sprite al secondo
+BUTTERFLY_LIFE = 40.0                # se non la prende, se ne va
+BUTTERFLY_REACH = 9                  # pixel dello sprite: abbastanza vicino da "prenderla"
 
 
 @dataclass(frozen=True)
@@ -160,6 +167,16 @@ class GuessGame:
 class _Overlay:
     obj: str            # nome dell'oggetto in sprites.json
     until: float
+
+
+@dataclass
+class Butterfly:
+    x: float            # centro, pixel della striscia
+    base_y: float       # quota media dell'angolo in alto
+    vx: float
+    born: float
+    leaving: bool = False   # presa (o stanca di aspettare): vola via in alto
+    left_at: float = 0.0
 
 
 @dataclass
@@ -255,6 +272,11 @@ class Actor:
     head_top: dict = field(default_factory=dict)
     fidget_at: float | None = None    # quando fare il prossimo gesto da fermo
     fidget: str | None = None         # gesto in corso (per i test e il palco)
+    butterfly: Butterfly | None = None
+    next_butterfly: float | None = None
+    # caso a parte per le farfalle: non sposta passeggiate e gesti
+    butterfly_rng: random.Random = field(default_factory=random.Random)
+    watering_until: float = 0.0
     _anim_name: tuple[str, str] | None = None
     _anim_start: float = 0.0
     _last_tick: float | None = None
@@ -416,10 +438,15 @@ class Actor:
                 self.overlay = _Overlay(obj, now + seconds)
             if kind == "bathed":
                 self.shower = None
+            if kind == "watered":
+                self.watering_until = now + WATERING
 
     def _overlay_object(self, overlay: str | None, detail: str) -> str | None:
         if overlay == "food":
             overlay = f"food_{detail}"
+        elif overlay == "treasure":
+            overlay = f"treasure_{detail}" if f"treasure_{detail}" in self.sprites.objects \
+                else "heart"                  # sprite vecchi: il cuoricino di prima
         if overlay and overlay in self.sprites.objects:
             return overlay
         return None
@@ -778,11 +805,17 @@ class Actor:
             lo, hi = self.bounds()
             self.x = min(hi, max(lo, self.x))
             return
+        self._tick_butterfly(now, dt)
         if not self.can_wander():
             self.walking = False
             return
         lo, hi = self.bounds()
         self.fidget = None
+        b = self.butterfly
+        if b is not None and not b.leaving:     # la rincorre
+            self.target = min(hi, max(lo, b.x))
+            self.facing = 1 if self.target >= self.x else -1
+            self.walking = abs(self.target - self.x) > 1
         if not self.walking:
             if self.dancing():
                 return                          # con la musica resta lì a saltellare
@@ -812,6 +845,51 @@ class Actor:
         else:
             self.x += step * self.facing
         self.x = min(hi, max(lo, self.x))
+
+    # --- farfalla ------------------------------------------------------------------
+
+    def _tick_butterfly(self, now: float, dt: float) -> None:
+        """Ogni tanto passa una farfalla: lui la rincorre e, se la raggiunge, fa festa."""
+        s = self.scale
+        if self.next_butterfly is None:
+            self.next_butterfly = now + self.butterfly_rng.uniform(*BUTTERFLY_FIRST)
+        b = self.butterfly
+        if b is None:
+            if (now >= self.next_butterfly and self.can_wander() and not self.hidden
+                    and not self.dancing() and self.width > 0
+                    and "butterfly" in self.sprites.objects):
+                lo, hi = self.bounds()
+                left = self.x > (lo + hi) / 2           # arriva dal lato lontano da lui
+                self.butterfly = Butterfly(
+                    x=-6.0 * s if left else self.width + 6.0 * s, base_y=8.0 * s,
+                    vx=(1 if left else -1) * BUTTERFLY_SPEED * s, born=now)
+                self.next_butterfly = now + self.butterfly_rng.uniform(*BUTTERFLY_EVERY)
+            return
+        if not b.leaving and (not self.can_wander() or self.hidden
+                              or now - b.born > BUTTERFLY_LIFE):
+            b.leaving, b.left_at = True, now            # niente festa: vola via e basta
+        if not b.leaving and abs(b.x - self.x) <= BUTTERFLY_REACH * s:
+            b.leaving, b.left_at = True, now            # presa! un saltello e un cuore
+            self.override = _Override("happy", now + 1.6)
+            if "heart" in self.sprites.objects:
+                self.overlay = _Overlay("heart", now + 1.6)
+            self.walking = False
+            self.pause_until = now + 2.5
+        b.x += b.vx * (2.0 if b.leaving else 1.0) * dt
+        if b.leaving and now - b.left_at > 6.0 or b.x < -20 * s or b.x > self.width + 20 * s:
+            self.butterfly = None
+
+    def butterfly_pos(self, now: float) -> tuple[int, int] | None:
+        """Angolo in alto a sinistra della farfalla, se c'è (a scatti di pixel dello sprite)."""
+        b, o = self.butterfly, self.sprites.objects.get("butterfly")
+        if b is None or o is None:
+            return None
+        s = self.scale
+        y = b.base_y + math.sin((now - b.born) * 2.4) * 4 * s
+        if b.leaving:
+            y -= (now - b.left_at) * 14 * s              # sale e sparisce in alto
+        x = b.x - o.width * s / 2
+        return int(round(x / s) * s), int(round(y / s) * s)
 
     # --- gesti da fermo -----------------------------------------------------------
 
@@ -934,6 +1012,21 @@ class Actor:
         band = self.band_hit()
         if band is not None:                       # raccolta: il mouse qui lo guida
             hits.append(band)
+        # L'orticello, in un punto fisso: lui ci passa davanti
+        garden = st.get("garden") or {}
+        plant = self.sprites.objects.get(f"plant_{garden.get('stage') or 0}")
+        if plant is not None and st.get("phase") in LIVING_PHASES:
+            px = round((self.poop_x(PLANT_AT) - plant.width * s / 2) / s) * s
+            py = self.line_y - (plant.height - 1) * s
+            sprites.append(Sprite(("obj", f"plant_{garden['stage']}"), plant.frame_at(now),
+                                  int(px), int(py)))
+            dry = self.sprites.objects.get("plant_thirsty")
+            if garden.get("thirsty") and dry is not None:
+                sprites.append(Sprite(("obj", "plant_thirsty"), 0, int(px), int(py)))
+            can = self.sprites.objects.get("watering_can")
+            if now < self.watering_until and can is not None:
+                sprites.append(Sprite(("obj", "watering_can"), can.frame_at(now),
+                                      int(px - can.width * s // 2), int(py - can.height * s // 2)))
         poop = self.sprites.objects["poop"]
         for p in st.get("poops") or []:
             px = round(self.poop_x(p["x"]) / s) * s
@@ -993,7 +1086,7 @@ class Actor:
             o = self.sprites.objects.get(name)
             if o is None:
                 continue
-            if name in HEAD_OVERLAYS:      # sopra la testa
+            if name in HEAD_OVERLAYS or name.startswith("treasure_"):   # sopra la testa
                 head = self.head_top.get((form, anim_name), 0)
                 ox = left + (fw * s) // 2 + (2 * s if name == "zzz" else -o.width * s // 2)
                 oy = top + (head - o.height + 2) * s
@@ -1023,6 +1116,11 @@ class Actor:
                                   int(round((b.x - o.width * s / 2) / s) * s),
                                   int(round((b.y - o.height * s / 2) / s) * s), angle=b.angle))
             hits.append(ball)
+        fly = self.butterfly_pos(now)
+        if fly is not None:
+            o = self.sprites.objects["butterfly"]
+            sprites.append(Sprite(("obj", "butterfly"), o.frame_at(now), fly[0], max(0, fly[1]),
+                                  mirror=self.butterfly.vx < 0))
         shower = self.shower_hit()
         if shower is not None:
             o = self.sprites.objects["shower"]

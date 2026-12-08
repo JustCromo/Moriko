@@ -61,12 +61,13 @@ _RANGES: dict[str, tuple[float, float]] = {
     "garden.grow_days": (0.01, 60),
     "garden.water_hours": (0.1, 240),
     "treasures.per_day": (0, 24),
+    "seasons.days": (1, 365),
     "favorite.happiness": (0, 100),
     "story.happiness": (0, 100),
     "garden.happiness": (0, 100),
     "garden.harvest_happiness": (0, 100),
 }
-_INTEGER_KEYS = {"poop.max", "pet.spam_clicks", "play.guess_rounds", "play.acorn_points", "care.great_max", "care.good_max",
+_INTEGER_KEYS = {"poop.max", "pet.spam_clicks", "play.guess_rounds", "play.acorn_points", "care.great_max", "care.good_max", "seasons.days",
                  "health.poops_bad", "stage.scale", "stage.bottom_margin", "stage.side_margin",
                  }
 STAGE_MODES = ("auto", "layer", "x11")

@@ -16,7 +16,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..lines import EGG_FORMS
+from ..lines import EGG_FORMS, LINES
+from ..seasons import SEASONS
 from ..state import FORMS
 
 MAX_JSON_BYTES = 1024 * 1024
@@ -61,6 +62,17 @@ class SpriteSet:
     characters: dict[str, dict[str, Anim]]
     objects: dict[str, Anim]
     icons: dict[str, Path]
+    # paesaggi dell'app: linea -> stagione -> momento (day, dusk, night) -> file; facoltativi
+    backgrounds: dict[str, dict[str, dict[str, Path]]] = None  # type: ignore[assignment]
+    bg_size: tuple[int, int] = (75, 100)
+    ground_y: int = 88
+
+    def background(self, line: str, season: str, moment: str) -> Path | None:
+        """Il paesaggio della linea (o il primo, se la linea non ne ha uno)."""
+        if not self.backgrounds:
+            return None
+        land = self.backgrounds.get(line) or next(iter(self.backgrounds.values()))
+        return land[season][moment]
 
     def anim(self, form: str, name: str) -> Anim:
         """L'animazione richiesta; se la forma non ce l'ha, quella di riposo."""
@@ -209,5 +221,48 @@ def load(root: Path | None = None) -> SpriteSet:
             raise SpriteError("icons: name")
         icons[name] = _safe_file(root, i.get("file"), f"icons.{name}")
 
+    bg_size, ground_y, backgrounds = _backgrounds(root, raw.get("backgrounds"))
     return SpriteSet(root=root, frame_size=frame_size, anchor=anchor, characters=characters,
-                     objects=objects, icons=icons)
+                     objects=objects, icons=icons, backgrounds=backgrounds, bg_size=bg_size,
+                     ground_y=ground_y)
+
+
+MOMENTS = ("day", "dusk", "night")
+
+
+def _backgrounds(root: Path, raw: object):
+    """Sezione facoltativa "backgrounds": un paesaggio per linea, 4 stagioni x 3 momenti."""
+    if raw is None:
+        return (75, 100), 88, {}
+    if not isinstance(raw, dict):
+        raise SpriteError("backgrounds")
+    size = _pair(raw.get("size"), 1, 512, "backgrounds.size")
+    ground = raw.get("ground_y")
+    if isinstance(ground, bool) or not isinstance(ground, int) or not 0 < ground < size[1]:
+        raise SpriteError("backgrounds.ground_y")
+    lands = raw.get("landscapes")
+    if not isinstance(lands, dict) or not 1 <= len(lands) <= 32:
+        raise SpriteError("backgrounds.landscapes")
+    out: dict[str, dict[str, dict[str, Path]]] = {}
+    for name, land in lands.items():
+        what = f"backgrounds.landscapes.{name}"
+        if not isinstance(name, str) or not _NAME.match(name) or not isinstance(land, dict):
+            raise SpriteError(what)
+        line = land.get("line")
+        if line not in LINES or line in out:
+            raise SpriteError(f"{what}.line")
+        seasons = land.get("seasons")
+        if not isinstance(seasons, dict) or set(seasons) != set(SEASONS):
+            raise SpriteError(f"{what}.seasons")
+        out[line] = {}
+        for season in SEASONS:
+            moments = seasons[season]
+            if not isinstance(moments, dict) or set(moments) != set(MOMENTS):
+                raise SpriteError(f"{what}.{season}")
+            out[line][season] = {}
+            for m in MOMENTS:
+                path = _safe_file(root, moments[m], f"{what}.{season}.{m}")
+                if png_size(path) != size:
+                    raise SpriteError(f"{what}.{season}.{m}: size")
+                out[line][season][m] = path
+    return size, ground, out

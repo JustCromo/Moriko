@@ -63,9 +63,15 @@ neues Ei auf dich. Schaffst du die ganze Sammlung mit allen 15 Geistern?
     <td align="center"><img src="docs/images/activities/medicine.png" width="104"><br><b>Medizin</b><br><sub>wenn es sich nicht<br>wohlfühlt</sub></td>
     <td align="center">🎵<br><b>Kleine Überraschungen</b><br><sub>es tanzt zu deiner Musik und versteckt<br>sich bei Vollbild (Hyprland)</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/images/activities/garden.png" width="104"><br><b>Gärtchen</b><br><sub>pflanz einen Samen und gieß ihn,<br>bis er blüht</sub></td>
+    <td align="center"><img src="docs/images/activities/story.png" width="104"><br><b>Gutenachtgeschichte</b><br><sub>jeden Abend<br>ein Märchen</sub></td>
+    <td align="center"><img src="docs/images/activities/butterfly.png" width="104"><br><b>Schmetterlinge</b><br><sub>ab und zu flattert einer vorbei:<br>es jagt ihm nach</sub></td>
+    <td align="center"><img src="docs/images/activities/treasures.png" width="104"><br><b>Schätze</b><br><sub>Kiesel, Federn, Kleeblätter…<br>für deine Sammlung</sub></td>
+  </tr>
 </table>
 
-**Und außerdem:** 🌱 ein Gärtchen, das ihr zusammen gießt, bis es blüht · 💎 kleine Schätze, die es beim Spazieren findet (Kiesel, Federn, Kleeblätter…), für deine Sammlung · 🌙 jeden Abend eine Gutenachtgeschichte · 🍓 ein geheimes Lieblingsessen zum Entdecken.
+**Und außerdem:** 🍓 ein geheimes Lieblingsessen zum Entdecken · 🌸 der Wald hat seine eigenen Jahreszeiten, die jede Woche wechseln, mit einer Landschaft für jede Familie.
 
 **So wird gespielt:** Moriko spaziert über dem Dock. **Klick** es an zum Kuscheln,
 **Rechtsklick** öffnet die App. Die App zeigt seine Bedürfnisse (Sättigung, Freude,
@@ -150,6 +156,9 @@ moriko pet                        Streicheleinheit
 moriko play ball|catch|guess      Spiele (auf dem Desktop)
 moriko nap                        ein Nickerchen
 moriko light on|off               das Licht in der Nacht
+moriko garden plant|water|harvest das Gärtchen
+moriko story                      eine Gutenachtgeschichte
+moriko treasures                  die gefundenen Schätze
 moriko vacation on|off            der Waldbabysitter (die Zeit steht still)
 moriko backup FILE / restore FILE Geist sichern oder wiederherstellen
 moriko album                      die Geister, die du großgezogen hast

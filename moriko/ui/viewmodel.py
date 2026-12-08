@@ -11,10 +11,12 @@ Principi:
 
 from __future__ import annotations
 
+import datetime
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .. import lines as lines_mod
+from .. import seasons as seasons_mod
 from ..config import FOODS
 from ..state import NEEDS
 
@@ -83,6 +85,11 @@ class View:
     bubble_icon: str = ""                       # icona del fumetto (quella dell'avviso)
     news_id: int = 0                            # notizia recente (evoluzione): si mostra una volta
     news: str = ""
+    line: str = ""                              # linea evolutiva: sceglie il paesaggio
+    season: str = "spring"                      # stagione del calendario del bosco
+    plant: int = 0                              # orticello: 0 niente, 1..4 seme..fiore
+    thirsty: bool = False                       # l'orticello ha sete
+    watering: bool = False                      # appena annaffiato: si vede l'annaffiatoio
 
 
 NEWS_SECONDS = 15 * 60
@@ -140,6 +147,24 @@ def recent_moment(status: dict, t, now: float) -> str:
     return ""
 
 
+WATERING_SECONDS = 4.0
+
+
+def season(status: dict, cfg: dict, now: float) -> tuple[str, int]:
+    """(stagione, giorni rimasti): dallo stato se c'è, altrimenti dall'ora locale."""
+    s = status.get("season")
+    if isinstance(s, dict) and s.get("name") in seasons_mod.SEASONS:
+        return s["name"], int(s.get("days_left") or 1)
+    return seasons_mod.season_at(datetime.date.fromtimestamp(now), cfg["seasons"]["days"])
+
+
+def just_watered(status: dict, now: float) -> bool:
+    for e in reversed(status.get("events") or []):
+        if e.get("type") == "watered":
+            return 0 <= now - e["at"] < WATERING_SECONDS
+    return False
+
+
 def sky(cfg: dict, now: float, asleep: bool = False, light_on: bool = True) -> str:
     """Il cielo dello schermo dell'app: segue il sonno e l'ora del tramonto."""
     if asleep:
@@ -165,7 +190,7 @@ def _capital(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def build(status: dict, t, cfg: dict, now: float) -> View:
+def _build(status: dict, t, cfg: dict, now: float) -> View:
     phase = status.get("phase", "none")
     egg = Action("egg", t("action.egg"), "egg", ("egg",), highlight=True)
 
@@ -317,6 +342,27 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
                 bubble_icon=ALERT_ICONS.get(alerts[0], "") if alerts else "")
 
 
+
+def build(status: dict, t, cfg: dict, now: float) -> View:
+    """La vista dell'app: quella di base più paesaggio, stagione e orticello."""
+    v = _build(status, t, cfg, now)
+    name, left = season(status, cfg, now)
+    garden = status.get("garden") or {}
+    alive = v.kind in ("living", "away")
+    extra = dict(line=status.get("line") or "", season=name,
+                 plant=int(garden.get("stage") or 0) if alive else 0,
+                 thirsty=bool(garden.get("thirsty")) if alive else False,
+                 watering=alive and just_watered(status, now))
+    if v.kind == "living":
+        when = (t("status.season_left_1") if left == 1
+                else t("status.season_left_n", days=left))
+        extra["details"] = v.details + ((t("status.season"),
+                                         f"{t('season.' + name)} {seasons_mod.EMOJI[name]} · {when}"),)
+        # il primo giorno di una stagione nuova, se non ha niente di più urgente da dire
+        if left == cfg["seasons"]["days"] and v.bubble == t(f"bubble.{status.get('mood')}"):
+            extra["bubble"] = t(f"bubble.season_{name}")
+    return replace(v, **extra)
+
 def dispatch(app, command) -> object:
     """Esegue un comando della vista (lo stesso della CLI) sull'App; restituisce il risultato."""
     name, args = command[0], list(command[1:])
@@ -424,6 +470,7 @@ def export(view: View, sprites, t) -> dict:
                    "icon": image(sprites, n.icon)} for n in view.needs],
         "actions": [_export_action(a, sprites) for a in view.actions],
         "details": [{"label": k, "value": v} for k, v in view.details],
+        "season": view.season,
         "news": {"id": view.news_id, "text": view.news} if view.news_id else None,
         "open_app": {"label": t("action.open_app"), "command": ["panel"],
                      "icon": image(sprites, "stats")},

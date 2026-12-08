@@ -12,6 +12,7 @@ from .clock import Clock
 from .config import FOODS, GAMES, PACES, SIDES, TREASURES, hhmm_minutes
 from .errors import MorikoError
 from .lines import GRADES, LINES
+from .seasons import season_at
 from .state import (CARE_NEEDS, LIVING_PHASES, MAX_EVENTS, MAX_FOUND, MAX_PET_CLICKS, NEEDS,
                     State)
 
@@ -58,6 +59,12 @@ class Engine:
             "adult": t["adult_days"] * DAY,
             "mature": t["mature_days"] * DAY,
         }.get(phase)
+
+    def season(self) -> dict:
+        """Stagione del calendario del bosco (inventato) e giorni che mancano al cambio."""
+        name, left = season_at(self.clock.local(self.clock.now()).date(),
+                               self.cfg["seasons"]["days"])
+        return {"name": name, "days_left": left}
 
     def is_night(self, ts: float) -> bool:
         lt = self.clock.local(ts)
@@ -710,6 +717,7 @@ class Engine:
             "phase": s.phase,
             "form": s.form,
             "line": s.line,
+            "season": self.season(),
             "born_at": int(s.born_at),
             "age_seconds": int(max(0.0, end - s.born_at)),
             "phase_ends_at": int(s.phase_started_at + duration) if duration else None,

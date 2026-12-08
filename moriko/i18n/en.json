@@ -337,5 +337,16 @@
   "bubble.bloomed": "The garden is in bloom! 🌼",
   "bubble.story": "Once upon a time… ♥",
   "status.thirsty": "thirsty",
-  "status.favorite": "Favorite food: {food} ♥"
+  "status.favorite": "Favorite food: {food} ♥",
+  "status.season": "Season",
+  "status.season_left_1": "changes tomorrow",
+  "status.season_left_n": "changes in {days} days",
+  "season.spring": "Spring",
+  "season.summer": "Summer",
+  "season.autumn": "Autumn",
+  "season.winter": "Winter",
+  "bubble.season_spring": "Spring is here! 🌸",
+  "bubble.season_summer": "So warm, it's summer! ☀️",
+  "bubble.season_autumn": "Leaves are falling… it's autumn 🍂",
+  "bubble.season_winter": "Brr, winter is here ❄️"
 }

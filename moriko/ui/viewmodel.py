@@ -165,7 +165,7 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
     if phase == "farewell_ready":
         bye = Action("goodbye", t("action.goodbye"), "goodbye", ("goodbye",), highlight=True)
         return View("farewell", title, subtitle, form=form, animation=status["animation"],
-                    mood=_capital(t("mood.waiting")), message=t("panel.farewell"),
+                    mood=t("face.waiting"), message=t("panel.farewell"),
                     actions=(bye,), sky=sky(cfg, now), bubble=t("bubble.farewell"),
                     bubble_icon="goodbye")
 
@@ -237,9 +237,10 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
     details = ((t("status.weight"), f"{status['weight']:g} {t('unit.grams')}"),)
     alert_texts = tuple(_capital(t(f"alert.{a}")) for a in alerts)
     news_id, news_text = news(status, t, now)
-    bubble = (alert_texts[0] + "!") if alert_texts else t(f"bubble.{status['mood']}")
+    # la nuvoletta parla in prima persona, con un tono tenero
+    bubble = t(f"bubble.alert_{alerts[0]}") if alerts else t(f"bubble.{status['mood']}")
     return View("living", title, subtitle, form=form, animation=status["animation"],
-                mood=_capital(t(f"mood.{status['mood']}")), message=sleeping,
+                mood=t(f"face.{status['mood']}"), message=sleeping,
                 alert_ids=alerts, alerts=alert_texts,
                 needs=needs, actions=tuple(actions), details=details,
                 sky=sky(cfg, now, asleep and not napping, light_on), bubble=news_text or bubble,

@@ -28,6 +28,41 @@ from ..stage import sprites as sprites_mod  # noqa: E402
 from . import settings as st  # noqa: E402
 from . import viewmodel as vm  # noqa: E402
 
+
+def draw_round_icon(cr, kind: str, w: int, h: int, color) -> None:
+    """Le icone dei pulsantini tondi, a tratto arrotondato e centrate nel loro quadrato."""
+    import math
+    cr.set_source_rgba(color.red, color.green, color.blue, color.alpha)
+    cx, cy, r = w / 2, h / 2, min(w, h) / 2
+    cr.set_line_cap(1)            # ROUND
+    cr.set_line_join(1)
+    cr.set_line_width(2.6)
+    if kind == "close":
+        d = r * 0.55
+        cr.move_to(cx - d, cy - d); cr.line_to(cx + d, cy + d)
+        cr.move_to(cx + d, cy - d); cr.line_to(cx - d, cy + d)
+        cr.stroke()
+    elif kind == "back":
+        d = r * 0.78
+        cr.move_to(cx + d * 0.45, cy - d); cr.line_to(cx - d * 0.55, cy); cr.line_to(cx + d * 0.45, cy + d)
+        cr.stroke()
+    else:                         # gear: 8 denti, foro al centro
+        teeth, outer, inner = 8, r * 0.98, r * 0.72
+        for i in range(teeth * 2):
+            a = math.pi * i / teeth
+            rr = outer if i % 2 == 0 else inner
+            for da in (-math.pi / teeth * 0.42, math.pi / teeth * 0.42):
+                x, y = cx + rr * math.cos(a + da), cy + rr * math.sin(a + da)
+                if i == 0 and da < 0:
+                    cr.move_to(x, y)
+                else:
+                    cr.line_to(x, y)
+        cr.close_path()
+        cr.new_sub_path()
+        cr.arc_negative(cx, cy, r * 0.34, 0, -2 * math.pi)
+        cr.set_fill_rule(1)       # EVEN_ODD
+        cr.fill()
+
 APP_ID = "io.moriko.Panel"
 WIDTH = 720
 HEIGHT = 440           # finestra a misura fissa, orizzontale: le pagine non la cambiano mai
@@ -78,12 +113,11 @@ window.moriko-panel label.moriko-dim { color: @ink_soft; }
                background: alpha(white, 0.8); border: 2px solid @line; }
 
 /* pulsantini in alto */
-button.moriko-round { min-width: 32px; min-height: 32px; padding: 0; border-radius: 99px;
-  background: white; background-image: none; border: 2px solid @line; box-shadow: none; }
+button.moriko-round { min-width: 36px; min-height: 36px; padding: 0; border-radius: 99px;
+  background: white; background-image: none; border: 2px solid @line; box-shadow: none;
+  color: @berry; }
 button.moriko-round:hover { background: #fff0f5; }
-button.moriko-round label { color: @berry; font-weight: 900; }
-button.moriko-gear label { font-size: 1.35em; }
-button.moriko-pill { padding: 3px 12px 3px 6px; border-radius: 99px; min-height: 28px;
+button.moriko-pill { padding: 3px 14px 3px 8px; border-radius: 99px; min-height: 30px;
   background: white; background-image: none; border: 2px solid @line; box-shadow: none; }
 button.moriko-pill:hover { background: #fff0f5; }
 button.moriko-pill label { font-weight: 800; }
@@ -233,6 +267,7 @@ window.moriko-panel.dark .moriko-slot.seen { background: linear-gradient(180deg,
 window.moriko-panel.dark button.moriko-round, window.moriko-panel.dark button.moriko-pill {
   background: #3b3659; border-color: #565081; }
 window.moriko-panel.dark button.moriko-round:hover, window.moriko-panel.dark button.moriko-pill:hover { background: #4a4470; }
+window.moriko-panel.dark button.moriko-round { color: #ffb3cc; }
 window.moriko-panel.dark levelbar.candy trough { background: #2c2944; }
 window.moriko-panel.dark popover.moriko-pop > contents { background: #2f2b4a; border-color: #565081; }
 window.moriko-panel.dark button.moriko-row:hover { background: #4a4470; }
@@ -410,12 +445,10 @@ class Panel:
                            css_classes=["moriko-pill"], valign=Gtk.Align.START)
         album.connect("clicked", lambda *_: self._show_album())
         top.append(album)
-        gear = Gtk.Button(label="⚙", tooltip_text=self.t("settings.title"),
-                          css_classes=["moriko-round", "moriko-gear"], valign=Gtk.Align.START)
+        gear = self._round_button("gear", self.t("settings.title"))
         gear.connect("clicked", lambda *_: self.stack.set_visible_child_name("settings"))
         top.append(gear)
-        close = Gtk.Button(label="✕", tooltip_text=self.t("action.close"),
-                           css_classes=["moriko-round"], valign=Gtk.Align.START)
+        close = self._round_button("close", self.t("action.close"))
         close.connect("clicked", lambda *_: self.win.close())
         top.append(close)
         side.append(Gtk.WindowHandle(child=top))
@@ -450,8 +483,7 @@ class Panel:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=20,
                       margin_end=20, margin_top=16, margin_bottom=16)
         top = Gtk.Box(spacing=10)
-        back = Gtk.Button(label="‹", tooltip_text=self.t("action.back"),
-                          css_classes=["moriko-round"])
+        back = self._round_button("back", self.t("action.back"))
         back.connect("clicked", lambda *_: self.stack.set_visible_child_name("main"))
         top.append(back)
         top.append(Gtk.Label(label=self.t("panel.collection"), xalign=0,
@@ -477,8 +509,7 @@ class Panel:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=20,
                       margin_end=20, margin_top=16, margin_bottom=16)
         top = Gtk.Box(spacing=10)
-        back = Gtk.Button(label="‹", tooltip_text=self.t("action.back"),
-                          css_classes=["moriko-round"])
+        back = self._round_button("back", self.t("action.back"))
         back.connect("clicked", lambda *_: self.stack.set_visible_child_name("main"))
         top.append(back)
         top.append(Gtk.Label(label=self.t("settings.title"), xalign=0,
@@ -534,6 +565,17 @@ class Panel:
                 card.append(Gtk.Label(label=hint, xalign=0, wrap=True, max_width_chars=36,
                                       css_classes=["moriko-hint", "moriko-dim"]))
         return card
+
+    def _round_button(self, kind: str, tooltip: str) -> Gtk.Button:
+        """Pulsantino tondo con un'icona disegnata (gear, close, back): nitida e centrata
+        con qualunque font, del colore del testo del pulsante."""
+        area = Gtk.DrawingArea(content_width=18, content_height=18,
+                               halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        area.set_draw_func(lambda a, cr, w, h: draw_round_icon(cr, kind, w, h, a.get_color()))
+        b = Gtk.Button(child=area, tooltip_text=tooltip, css_classes=["moriko-round"],
+                       valign=Gtk.Align.START)
+        b.set_size_request(36, 36)
+        return b
 
     # --- controlli delle impostazioni: disegnati da Moriko, uguali su ogni sistema ----
 

@@ -61,6 +61,7 @@ class ViewModel(EngineCase):
         feed = v.actions[0]
         self.assertTrue(feed.highlight)
         self.assertIn("Ha fame", v.alerts)
+        self.assertEqual(v.bubble, "Ho un languorino…")      # la nuvoletta parla in prima persona
         self.assertEqual(next(n for n in v.needs if n.id == "satiety").level, "critical")
         self.assertFalse(any(a.highlight for a in v.actions[1:]))
 
@@ -265,7 +266,7 @@ class ViewExport(EngineCase):
         self.assertTrue(d["alert_icon"]["file"].endswith("icons/feed.png"))
         self.assertEqual(d["alerts"][0], {"id": "hungry", "text": "Ha fame"})
         self.assertEqual(d["open_app"]["command"], ["panel"])
-        self.assertEqual(d["mood"], "Triste")
+        self.assertEqual(d["mood"], "Giù di morale")
         for a in d["actions"] + [c for a in d["actions"] for c in a["children"]]:
             self.assertTrue(os.path.isfile(a["icon"]["file"]), a)
         for n in d["needs"]:

@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "frame_size": [
+    32,
+    32
+  ],
+  "anchor": [
+    16,
+    30
+  ],
+  "facing": "right",
+  "notes": "Fogli orizzontali, un fotogramma accanto all'altro. Ancora = punto dei piedi a terra. I personaggi guardano a destra: per andare a sinistra si specchia in orizzontale. Pixel art: scalare solo per interi (2x, 3x) con filtro 'nearest'.",
+  "characters": {
+    "ghiandino": {
+      "description": "Uovo: ghianda muschiata. idle, wobble (sta per schiudersi), hatch (si schiude; l'ultimo fotogramma lascia i gusci: sovrapporre Mokko che appare)",
+      "animations": {
+        "idle": {
+          "file": "characters/ghiandino/idle.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "wobble": {
+          "file": "characters/ghiandino/wobble.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "hatch": {
+          "file": "characters/ghiandino/hatch.png",
+          "frames": 6,
+          "fps": 4,
+          "loop": false
+        }
+      }
+    },
+    "mokko": {
+      "description": "Cucciolo: pallina di muschio",
+      "animations": {
+        "idle": {
+          "file": "characters/mokko/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/mokko/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/mokko/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/mokko/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/mokko/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/mokko/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/mokko/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/mokko/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/mokko/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/mokko/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/mokko/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "mokkun": {
+      "description": "Giovane: muschio con due foglioline e piedini",
+      "animations": {
+        "idle": {
+          "file": "characters/mokkun/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/mokkun/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/mokkun/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/mokkun/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/mokkun/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/mokkun/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/mokkun/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/mokkun/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/mokkun/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/mokkun/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/mokkun/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "hotaruppi": {
+      "description": "Adulto, cura ottima: spirito lucciola; 'glow' e 'sleep' hanno l'alone per la notte",
+      "animations": {
+        "idle": {
+          "file": "characters/hotaruppi/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/hotaruppi/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/hotaruppi/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/hotaruppi/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/hotaruppi/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/hotaruppi/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/hotaruppi/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/hotaruppi/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/hotaruppi/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/hotaruppi/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/hotaruppi/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "glow": {
+          "file": "characters/hotaruppi/glow.png",
+          "frames": 2,
+          "fps": 3,
+          "loop": true
+        }
+      }
+    },
+    "kinopon": {
+      "description": "Adulto, cura normale: spirito fungo",
+      "animations": {
+        "idle": {
+          "file": "characters/kinopon/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/kinopon/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/kinopon/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/kinopon/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/kinopon/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/kinopon/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/kinopon/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/kinopon/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/kinopon/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/kinopon/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/kinopon/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "karepachi": {
+      "description": "Adulto, trascurato: foglia secca brontolona (occhi socchiusi di base)",
+      "animations": {
+        "idle": {
+          "file": "characters/karepachi/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/karepachi/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/karepachi/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/karepachi/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/karepachi/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/karepachi/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/karepachi/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/karepachi/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/karepachi/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/karepachi/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/karepachi/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        }
+      }
+    }
+  },
+  "objects": {
+    "poop": {
+      "file": "objects/poop.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 2,
+      "fps": 2,
+      "loop": true,
+      "description": "cacca da cliccare; ancora in basso al centro"
+    },
+    "ball": {
+      "file": "objects/ball.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "pallina; ruotarla in codice mentre rimbalza"
+    },
+    "food_berry": {
+      "file": "objects/food_berry.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "cibo: mora di bosco"
+    },
+    "food_acorn": {
+      "file": "objects/food_acorn.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "cibo: biscotto-ghianda"
+    },
+    "food_dew": {
+      "file": "objects/food_dew.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "bevanda: goccia di rugiada"
+    },
+    "medicine": {
+      "file": "objects/medicine.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "medicina (boccetta di erbe)"
+    },
+    "shower": {
+      "file": "objects/shower.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 3,
+      "fps": 8,
+      "loop": true,
+      "description": "soffione della doccia con acqua; si trascina col mouse"
+    },
+    "zzz": {
+      "file": "objects/zzz.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 3,
+      "fps": 2,
+      "loop": true,
+      "description": "sopra la testa mentre dorme"
+    },
+    "heart": {
+      "file": "objects/heart.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 2,
+      "fps": 3,
+      "loop": true,
+      "description": "quando è contento o accarezzato"
+    },
+    "leaf_falling": {
+      "file": "objects/leaf_falling.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "gioco della raccolta: foglia che cade (ruotare in codice)"
+    },
+    "acorn_falling": {
+      "file": "objects/acorn_falling.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false,
+      "description": "gioco della raccolta: ghianda che cade"
+    }
+  },
+  "icons": {
+    "feed": {
+      "file": "icons/feed.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "clean": {
+      "file": "icons/clean.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "play": {
+      "file": "icons/play.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "medicine": {
+      "file": "icons/medicine.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "stats": {
+      "file": "icons/stats.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "light": {
+      "file": "icons/light.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "goodbye": {
+      "file": "icons/goodbye.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "egg": {
+      "file": "icons/egg.png",
+      "size": [
+        16,
+        16
+      ]
+    }
+  }
+}

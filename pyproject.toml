@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moriko"
+version = "0.1.0"
+description = "Uno spiritello del bosco che vive sul desktop Linux"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+moriko = "moriko.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["moriko*"]
+
+[tool.setuptools.package-data]
+moriko = ["defaults.toml", "i18n/*.json"]

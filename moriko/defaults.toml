@@ -1,0 +1,160 @@
+# Moriko — valori predefiniti.
+# Per cambiarli copia solo le righe che ti servono in ~/.config/moriko/config.toml
+# (stesse sezioni). Chiavi sconosciute o valori fuori intervallo vengono rifiutati.
+
+language = "auto"          # "auto" (quella del sistema), "it", "en", "es", "fr" o "de"
+pace = "normal"            # ritmo dei bisogni: "relaxed", "normal" o "demanding"
+
+[app]                      # l'app Moriko
+theme = "auto"             # "auto" (il bosco segue l'ora), "light" o "dark"
+
+[notify]                   # notifiche del desktop (le manda Moriko sul desktop)
+enabled = true
+quiet_start = "22:00"      # dalle... (niente notifiche)
+quiet_end = "08:00"        # ...alle
+repeat_hours = 3           # lo stesso avviso al massimo ogni tante ore
+
+[time]
+tick_seconds = 60          # passo della simulazione
+egg_minutes = 10           # dall'uovo alla schiusa
+egg_wobble_minutes = 2     # ultimi minuti in cui l'uovo dondola
+mokko_days = 2             # cucciolo
+mokkun_days = 5            # giovane
+adult_days = 10            # adulto
+mature_days = 7            # maturo; poi aspetta il tuo saluto
+
+[sleep]
+start = "22:30"            # ora locale in cui si addormenta
+end = "07:30"              # ora locale in cui si sveglia
+dusk = "19:00"             # da quest'ora fino al sonno Hotaruppi si illumina
+satiety_factor = 0.33      # la fame scende a questa frazione mentre dorme
+happiness_factor = 0.25
+hygiene_factor = 0.5
+energy_gain = 12           # energia recuperata all'ora dormendo al buio
+energy_gain_light_on = 4   # ...con la luce accesa
+
+[needs]                    # calo all'ora da sveglio (scala 0-100)
+satiety = 5
+happiness = 4
+hygiene = 2
+hygiene_per_poop = 5       # calo d'igiene in più per ogni cacca a terra
+energy = 4
+low = 20                   # sotto questa soglia la salute scende
+critical = 10              # a questa soglia o sotto parte il conto degli errori di cura
+
+[health]
+loss = 3                   # calo all'ora se un bisogno è basso o ci sono troppe cacche
+sick_loss = 2              # calo all'ora in più se è malato
+overweight_loss = 1        # calo all'ora in più se è sovrappeso
+recover = 1                # recupero all'ora se va tutto bene
+sick_below = 30            # sotto questa salute si ammala
+poops_bad = 3              # da questo numero di cacche la salute scende
+medicine_dose = 20         # salute data da una medicina; guarisce se torna >= sick_below
+
+[poop]
+min_hours_after_meal = 2
+max_hours_after_meal = 4
+max = 4                    # cacche a terra al massimo
+
+[food.berry]               # mora di bosco
+satiety = 25
+happiness = 0
+health = 0
+weight = 1
+
+[food.acorn]               # biscotto-ghianda
+satiety = 10
+happiness = 15
+health = 0
+weight = 2
+
+[food.dew]                 # goccia di rugiada
+satiety = 10
+happiness = 0
+health = 5
+weight = 0
+
+[feeding]
+full = 90                  # da questa sazietà rifiuta il cibo
+
+[bath]
+hygiene = 100              # igiene dopo la doccia
+
+[weight]
+mokko = 5                  # peso di base per fase (grammi)
+mokkun = 10
+adult = 18
+mature = 18
+burn_per_day = 2           # peso perso al giorno da sveglio, mai sotto la base
+overweight_margin = 10     # sovrappeso oltre base + margine
+
+[pet]
+happiness = 5
+cooldown_seconds = 30      # carezze più ravvicinate non danno felicità
+spam_clicks = 6            # tanti clic (le carezze col mouse non contano)...
+spam_window_seconds = 10   # ...in questi secondi: si arrabbia
+angry_happiness = 5        # felicità persa quando si arrabbia
+
+[nap]                      # pisolino di giorno, per recuperare energia
+minutes = 30               # quanto dura
+energy = 25                # energia recuperata in tutto il pisolino
+max_energy = 80            # si può fare solo con l'energia sotto questo valore
+
+[play]                     # giochi
+min_energy = 15            # sotto questa energia è troppo stanco per giocare
+energy_cost = 5            # energia per partita (pallina, raccolta)
+guess_energy = 1           # energia per ogni turno di "da che parte guardo?"
+weight_loss = 0.5          # grammi persi per partita, mai sotto il peso base della fase
+max_happiness_per_hour = 40  # i giochi non danno più di così in un'ora
+ball_per_hit = 2           # felicità per ogni colpo alla pallina...
+ball_max = 12              # ...fino a questo per partita
+catch_per_point = 1        # raccolta: foglia = 1 punto, ghianda = acorn_points
+acorn_points = 3
+catch_max = 15
+guess_win = 4              # indovinato
+guess_lose = 1             # sbagliato: si diverte lo stesso un po'
+guess_rounds = 5           # turni di una partita sul palco
+
+[care]                     # errori di cura (contano solo da cucciolo e da giovane)
+critical_minutes = 60      # bisogno a "critical" o sotto per tanti minuti da sveglio
+poop_minutes = 180         # cacca lasciata a terra
+sick_minutes = 360         # malattia non curata
+hotaruppi_max = 3          # fino a tanti errori: cure splendide (tabella evolution.great)
+kinopon_max = 9            # fino a tanti: cure buone (evolution.good); oltre: evolution.poor
+
+# Chi diventa da adulto è estratto a sorte, come in un Tamagotchi: le cure spostano solo
+# le probabilità. Numeri = "parti" (non serve che facciano 100); tutti uguali = puro caso.
+[evolution.great]
+hotaruppi = 60
+kinopon = 30
+karepachi = 10
+
+[evolution.good]
+hotaruppi = 25
+kinopon = 50
+karepachi = 25
+
+[evolution.poor]
+hotaruppi = 10
+kinopon = 30
+karepachi = 60
+
+[leave]                    # quando se ne va, triste
+sick_hours = 24            # malato e non curato
+critical_hours = 24        # sazietà o salute a zero, di fila
+
+[reactions]                # reazioni al computer: solo scena, non cambiano i bisogni
+music = true               # musica in riproduzione (qualsiasi lettore MPRIS): saltella felice
+fullscreen = true          # finestra a schermo intero sul suo schermo: si nasconde (Hyprland)
+
+[stage]                    # il palco: Moriko sul desktop, in una striscia trasparente
+mode = "auto"              # "auto", "layer" (Wayland con layer-shell) o "x11" (X11/XWayland)
+layer = "bottom"           # "bottom": sopra lo sfondo, sotto tutte le finestre;
+                           # "top": sopra le finestre; "background": insieme allo sfondo
+scale = 3                  # ingrandimento intero degli sprite (pixel art: 1-8)
+bottom_margin = 8          # distanza della linea dal fondo dello schermo (o dalla barra), px
+side_margin = 24           # margine a destra e a sinistra, px
+monitor = ""               # nome dello schermo (es. "eDP-1"); vuoto = scelto dal sistema
+walk_speed = 14            # velocità in pixel dello sprite al secondo
+poll_seconds = 2           # ogni quanto rilegge lo stato
+sprites_dir = ""           # cartella degli sprite; vuoto = quella inclusa

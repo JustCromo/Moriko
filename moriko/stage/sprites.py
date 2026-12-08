@@ -16,6 +16,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..lines import EGG_FORMS
 from ..state import FORMS
 
 MAX_JSON_BYTES = 1024 * 1024
@@ -24,7 +25,7 @@ _NAME = re.compile(r"^[a-z0-9_]{1,32}$")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 # Il minimo indispensabile perché il palco funzioni; il resto è facoltativo.
-REQUIRED_CHARACTER_ANIMS = {"ghiandino": ("idle", "wobble", "hatch")}
+REQUIRED_CHARACTER_ANIMS = {egg: ("idle", "wobble", "hatch") for egg in EGG_FORMS}
 REQUIRED_ANIMS = ("idle",)
 REQUIRED_OBJECTS = ("poop", "zzz", "heart")
 

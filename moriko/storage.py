@@ -419,7 +419,8 @@ def validate_album(raw: object) -> list[dict]:
             out.append({
                 "spirit_id": sid,
                 "form": st._choice(e, "form", st.FORMS),
-                "final_phase": st._choice(e, "final_phase", st.PHASES),
+                "final_phase": st._choice({"final_phase": st.old_phase(e.get("final_phase"))},
+                                          "final_phase", st.PHASES),
                 "born_at": born, "left_at": left,
                 "reason": st._choice(e, "reason", st.LEAVE_REASONS),
                 "care_mistakes": st._int(e, "care_mistakes", 0, st.MAX_COUNTER),

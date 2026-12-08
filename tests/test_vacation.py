@@ -25,7 +25,7 @@ class Vacation(EngineCase):
         self.assertEqual((st["mood"], st["alerts"], st["away"]), ("away", [], True))
         self.assertEqual(st["age_seconds"], age)                    # non invecchia
         self.assertEqual(s.needs, before)                           # niente fame
-        self.assertEqual(s.phase, "mokko")                          # non cresce
+        self.assertEqual(s.phase, "baby")                          # non cresce
         self.assertEqual(s.poops, [])                               # niente cacche
         self.assertAlmostEqual(s.next_poop_at - poop_at, 7 * DAY, delta=60)
         from_dict(json.loads(json.dumps(s.to_dict())))              # sempre uno stato valido
@@ -114,7 +114,7 @@ class Backup(DiskCase):
 
         self.clock.advance(days=40)               # nel frattempo... se ne sarebbe andato
         st = self.app.restore(path, replace=True)
-        self.assertEqual(st["phase"], "mokko")
+        self.assertEqual(st["phase"], "baby")
         self.assertEqual({k: round(v) for k, v in saved.items()}, st["needs"])
 
     def test_restore_does_not_replace_a_living_spirit_by_mistake(self):

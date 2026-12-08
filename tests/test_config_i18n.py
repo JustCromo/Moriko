@@ -30,26 +30,26 @@ class Config(unittest.TestCase):
 
     def test_defaults_are_valid_and_missing_file_is_fine(self):
         cfg = config_mod.load(self.path)
-        self.assertEqual(cfg["time"]["mokko_days"], 2)
-        total = sum(cfg["time"][f"{p}_days"] for p in ("mokko", "mokkun", "adult", "mature"))
+        self.assertEqual(cfg["time"]["baby_days"], 2)
+        total = sum(cfg["time"][f"{p}_days"] for p in ("baby", "teen", "adult", "mature"))
         self.assertEqual(total, 24)
 
     def test_user_override_merges(self):
-        cfg = self.load("[time]\nmokko_days = 1.5\n[needs]\nsatiety = 6\n")
-        self.assertEqual(cfg["time"]["mokko_days"], 1.5)
-        self.assertEqual(cfg["time"]["mokkun_days"], 5)
+        cfg = self.load("[time]\nbaby_days = 1.5\n[needs]\nsatiety = 6\n")
+        self.assertEqual(cfg["time"]["baby_days"], 1.5)
+        self.assertEqual(cfg["time"]["teen_days"], 5)
         self.assertEqual(cfg["needs"]["satiety"], 6)
 
     def test_bad_configs(self):
         self.assertCode("[time]\nmoko_days = 1\n", "config_unknown_key", "time.moko_days")
         self.assertCode("[bogus]\nx = 1\n", "config_unknown_key", "bogus")
         self.assertCode("time = 3\n", "config_bad_value", "time")
-        self.assertCode("[time]\nmokko_days = \"2\"\n", "config_bad_value", "time.mokko_days")
-        self.assertCode("[time]\nmokko_days = true\n", "config_bad_value", "time.mokko_days")
-        self.assertCode("[time]\nmokko_days = nan\n", "config_bad_value", "time.mokko_days")
-        self.assertCode("[time]\nmokko_days = inf\n", "config_bad_value", "time.mokko_days")
-        self.assertCode("[time]\nmokko_days = -1\n", "config_bad_value", "time.mokko_days")
-        self.assertCode("[time]\nmokko_days = 0\n", "config_bad_value", "time.mokko_days")
+        self.assertCode("[time]\nbaby_days = \"2\"\n", "config_bad_value", "time.baby_days")
+        self.assertCode("[time]\nbaby_days = true\n", "config_bad_value", "time.baby_days")
+        self.assertCode("[time]\nbaby_days = nan\n", "config_bad_value", "time.baby_days")
+        self.assertCode("[time]\nbaby_days = inf\n", "config_bad_value", "time.baby_days")
+        self.assertCode("[time]\nbaby_days = -1\n", "config_bad_value", "time.baby_days")
+        self.assertCode("[time]\nbaby_days = 0\n", "config_bad_value", "time.baby_days")
         self.assertCode("[time]\ntick_seconds = 0\n", "config_bad_value")
         self.assertCode("[needs]\nlow = 101\n", "config_bad_value", "needs.low")
         self.assertCode("[poop]\nmax = 2.5\n", "config_bad_value", "poop.max")
@@ -57,11 +57,24 @@ class Config(unittest.TestCase):
         self.assertCode("[sleep]\nstart = \"7:30\"\n", "config_bad_value", "sleep.start")
         self.assertCode("[sleep]\nstart = \"07:30\"\n", "config_bad_value", "sleep.end")
         self.assertCode("[poop]\nmin_hours_after_meal = 9\n", "config_bad_value")
-        self.assertCode("[care]\nhotaruppi_max = 20\n", "config_bad_value")
+        self.assertCode("[care]\ngreat_max = 20\n", "config_bad_value")
         self.assertCode("[needs]\ncritical = 50\n", "config_bad_value")
-        self.assertCode("[evolution.good]\nhotaruppi = 0\nkinopon = 0\nkarepachi = 0\n",
+        self.assertCode("[evolution.good]\ngreat = 0\nnormal = 0\nneglected = 0\n",
                         "config_bad_value", "evolution.good")
-        self.assertCode("[evolution.good]\nhotaruppi = -1\n", "config_bad_value")
+        self.assertCode("[evolution.good]\ngreat = -1\n", "config_bad_value")
+        self.assertCode("[evolution.good]\nhotaruppi = 1\ngreat = 2\n", "config_bad_value")
+        self.assertCode("[time]\nmokko_days = 1\nbaby_days = 2\n", "config_bad_value")
+
+    def test_old_key_names_still_work(self):
+        # file scritti prima delle linee evolutive: i vecchi nomi valgono ancora
+        cfg = self.load("[time]\nmokko_days = 1.5\nmokkun_days = 3\n[weight]\nmokko = 6\n"
+                        "[care]\nhotaruppi_max = 2\nkinopon_max = 8\n"
+                        "[evolution.poor]\nhotaruppi = 1\nkinopon = 2\nkarepachi = 3\n")
+        self.assertEqual((cfg["time"]["baby_days"], cfg["time"]["teen_days"]), (1.5, 3))
+        self.assertEqual((cfg["weight"]["baby"], cfg["care"]["great_max"],
+                          cfg["care"]["good_max"]), (6, 2, 8))
+        self.assertEqual(cfg["evolution"]["poor"], {"great": 1, "normal": 2, "neglected": 3})
+        self.assertNotIn("mokko_days", cfg["time"])
         self.assertCode("[evolution.good]\nunicorno = 5\n", "config_unknown_key")
         self.assertCode("language = \"pt\"\n", "config_bad_value", "language")
         self.assertCode("pace = \"turbo\"\n", "config_bad_value", "pace")

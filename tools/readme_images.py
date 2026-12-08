@@ -109,10 +109,20 @@ def big(pb, k: int = SCALE):
 # --- immagini --------------------------------------------------------------------
 
 def forms() -> None:
-    for form, name in (("ghiandino", "wobble"), ("mokko", "happy"), ("mokkun", "happy"),
-                       ("hotaruppi", "glow"), ("kinopon", "happy"), ("karepachi", "idle")):
-        pb, n, fps = anim(form, name)
-        write_apng(OUT / "forms" / f"{form}.png", [big(frame(pb, i)) for i in range(n)], fps)
+    """Una figurina animata per ogni forma di ogni linea (sezione "lines" di sprites.json)."""
+    for line in META["lines"].values():
+        todo = [(line["egg"], "wobble"), (line["baby"], "happy"), (line["teen"], "happy"),
+                (line["adult"]["great"], "glow"), (line["adult"]["normal"], "happy"),
+                (line["adult"]["neglected"], "idle")]
+        for form, name in todo:
+            if name not in META["characters"][form]["animations"]:
+                name = "happy"                 # chi non brilla, sorride
+            make_form(form, name)
+
+
+def make_form(form: str, name: str) -> None:
+    pb, n, fps = anim(form, name)
+    write_apng(OUT / "forms" / f"{form}.png", [big(frame(pb, i)) for i in range(n)], fps)
 
 
 # (attività, animazione, oggetto, posizione dell'oggetto)

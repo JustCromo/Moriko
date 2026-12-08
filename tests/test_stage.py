@@ -17,7 +17,7 @@ from moriko.state import FORMS
 REAL = sprites_mod.default_dir()
 
 
-def status(phase="mokko", form="mokko", animation="idle", events=(), poops=()):
+def status(phase="baby", form="mokko", animation="idle", events=(), poops=()):
     return {"schema": 1, "phase": phase, "form": form, "animation": animation,
             "events": list(events), "poops": list(poops), "notices": []}
 

@@ -16,7 +16,7 @@
 ## 🌱 Was ist Moriko?
 
 Moriko ist ein kleines **virtuelles Haustier** für Linux, im Stil der Taschen-Haustiere aus
-den Neunzigern. Es schlüpft aus einer Eichel, spaziert am unteren Bildschirmrand, während
+den Neunzigern. Es schlüpft aus einem Waldei, spaziert am unteren Bildschirmrand, während
 du arbeitest, und braucht dich: Es hat Hunger, wird müde und schmutzig, will spielen und
 wird manchmal krank. Wenn du dich gut kümmerst, wird daraus ein glücklicher erwachsener Geist.
 
@@ -32,24 +32,19 @@ wird manchmal krank. Wenn du dich gut kümmerst, wird daraus ein glücklicher er
 
 ## 🍃 Die Waldgeister
 
-Jedes Moriko beginnt als Ei und wächst in wenigen Tagen heran. Was daraus wird, hängt von
-deiner Pflege ab, mit einer Prise Glück.
+Jedes Moriko schlüpft aus einem geheimnisvollen Ei einer der drei Waldfamilien, die der Zufall wählt: eine Eichel 🌿, ein Flusskiesel 💧 oder eine Geode 🪨. Es wächst in wenigen Tagen heran, und welcher Erwachsene daraus wird, hängt von deiner Pflege ab, mit einer Prise Glück.
 
 <table align="center">
-  <tr>
-    <td align="center"><img src="docs/images/forms/ghiandino.png" width="96"><br><b>Ghiandino</b><br><sub>das Ei: eine moosige Eichel.<br>Es schlüpft nach 10 Minuten.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokko.png" width="96"><br><b>Mokko</b><br><sub>das Baby: ein kleines<br>Mooskügelchen.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokkun.png" width="96"><br><b>Mokkun</b><br><sub>das Kind: zwei Blättchen<br>und kleine Füße.</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/forms/hotaruppi.png" width="96"><br><b>Hotaruppi</b><br><sub>ein Glühwürmchen-Geist, der nachts leuchtet.<br>Für die besten Pfleger.</sub></td>
-    <td align="center"><img src="docs/images/forms/kinopon.png" width="96"><br><b>Kinopon</b><br><sub>ein fröhlicher Pilzgeist.<br>Für gute, normale Pflege.</sub></td>
-    <td align="center"><img src="docs/images/forms/karepachi.png" width="96"><br><b>Karepachi</b><br><sub>ein grummeliges trockenes Blatt.<br>Wenn es sich etwas vergessen fühlte.</sub></td>
-  </tr>
+  <tr><th></th><th><sub>Ei</sub></th><th><sub>Baby</sub></th><th><sub>Kind</sub></th><th><sub>Beste Pflege</sub></th><th><sub>Normale Pflege</sub></th><th><sub>Etwas vergessen</sub></th></tr>
+  <tr><td align="center"><b>🌿 Moos</b></td><td align="center"><img src="docs/images/forms/ghiandino.png" width="72" alt="Ghiandino"><br><sub><b>Ghiandino</b></sub></td><td align="center"><img src="docs/images/forms/mokko.png" width="72" alt="Mokko"><br><sub><b>Mokko</b></sub></td><td align="center"><img src="docs/images/forms/mokkun.png" width="72" alt="Mokkun"><br><sub><b>Mokkun</b></sub></td><td align="center"><img src="docs/images/forms/hotaruppi.png" width="72" alt="Hotaruppi"><br><sub><b>Hotaruppi</b></sub></td><td align="center"><img src="docs/images/forms/kinopon.png" width="72" alt="Kinopon"><br><sub><b>Kinopon</b></sub></td><td align="center"><img src="docs/images/forms/karepachi.png" width="72" alt="Karepachi"><br><sub><b>Karepachi</b></sub></td></tr>
+  <tr><td align="center"><b>💧 Bach</b></td><td align="center"><img src="docs/images/forms/gocciolo.png" width="72" alt="Gocciolo"><br><sub><b>Gocciolo</b></sub></td><td align="center"><img src="docs/images/forms/puru.png" width="72" alt="Puru"><br><sub><b>Puru</b></sub></td><td align="center"><img src="docs/images/forms/pururin.png" width="72" alt="Pururin"><br><sub><b>Pururin</b></sub></td><td align="center"><img src="docs/images/forms/kawappi.png" width="72" alt="Kawappi"><br><sub><b>Kawappi</b></sub></td><td align="center"><img src="docs/images/forms/hasupon.png" width="72" alt="Hasupon"><br><sub><b>Hasupon</b></sub></td><td align="center"><img src="docs/images/forms/doromochi.png" width="72" alt="Doromochi"><br><sub><b>Doromochi</b></sub></td></tr>
+  <tr><td align="center"><b>🪨 Fels</b></td><td align="center"><img src="docs/images/forms/geodino.png" width="72" alt="Geodino"><br><sub><b>Geodino</b></sub></td><td align="center"><img src="docs/images/forms/koro.png" width="72" alt="Koro"><br><sub><b>Koro</b></sub></td><td align="center"><img src="docs/images/forms/korokko.png" width="72" alt="Korokko"><br><sub><b>Korokko</b></sub></td><td align="center"><img src="docs/images/forms/kirarin.png" width="72" alt="Kirarin"><br><sub><b>Kirarin</b></sub></td><td align="center"><img src="docs/images/forms/iwamaru.png" width="72" alt="Iwamaru"><br><sub><b>Iwamaru</b></sub></td><td align="center"><img src="docs/images/forms/sabikko.png" width="72" alt="Sabikko"><br><sub><b>Sabikko</b></sub></td></tr>
 </table>
 
+Hotaruppi und Kirarin leuchten am Abend; Karepachi, Doromochi und Sabikko sind ein bisschen grummelig.
+
 Am Ende seines Lebens verabschiedet es sich und kommt in dein **Album**. Dann wartet ein
-neues Ei auf dich. Schaffst du alle drei Erwachsenen?
+neues Ei auf dich. Schaffst du die ganze Sammlung mit allen 15 Geistern?
 
 <p align="center"><img src="docs/images/app/album.png" width="70%" alt="Das Album der Waldgeister"></p>
 

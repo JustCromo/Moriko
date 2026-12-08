@@ -1,6 +1,7 @@
 import time
 import unittest
 
+from moriko.lines import LINES
 from moriko.engine import Engine
 from moriko.clock import FakeClock
 from moriko.state import NEEDS, from_dict
@@ -17,8 +18,8 @@ class EggAndPhases(EngineCase):
         self.step(s, minutes=2)
         self.assertEqual(self.engine.animation(s), "wobble")
         self.step(s, minutes=2)
-        self.assertEqual(s.phase, "mokko")
-        self.assertEqual(s.form, "mokko")
+        self.assertEqual(s.phase, "baby")
+        self.assertEqual(s.form, LINES[s.line].baby)            # il cucciolo della sua linea
         self.assertIn("hatched", [e["type"] for e in s.events])
 
     def test_egg_needs_do_not_change(self):
@@ -28,12 +29,12 @@ class EggAndPhases(EngineCase):
 
     def test_good_care_full_life_becomes_hotaruppi_and_waits_for_goodbye(self):
         # qui conta il percorso delle cure: estrazione resa certa (great->Hotaruppi, ...)
-        self.cfg["evolution"] = {"great": {"hotaruppi": 1, "kinopon": 0, "karepachi": 0},
-                                 "good": {"hotaruppi": 0, "kinopon": 1, "karepachi": 0},
-                                 "poor": {"hotaruppi": 0, "kinopon": 0, "karepachi": 1}}
+        self.cfg["evolution"] = {"great": {"great": 1, "normal": 0, "neglected": 0},
+                                 "good": {"great": 0, "normal": 1, "neglected": 0},
+                                 "poor": {"great": 0, "normal": 0, "neglected": 1}}
         s = self.hatch()
         self.live(s, 2 * 24 + 1, self.good_care)
-        self.assertEqual(s.phase, "mokkun")
+        self.assertEqual(s.phase, "teen")
         self.live(s, 5 * 24, self.good_care)
         self.assertEqual((s.phase, s.form), ("adult", "hotaruppi"))
         self.assertLessEqual(s.care_mistakes, 3)
@@ -58,34 +59,34 @@ class EggAndPhases(EngineCase):
         age_days = (s.phase_started_at - s.born_at) / DAY
         self.assertAlmostEqual(age_days, 24, delta=0.1)
 
-    def test_adult_form_is_a_weighted_draw(self):
+    def test_adult_grade_is_a_weighted_draw(self):
         import random
         from collections import Counter
         e = self.engine
         self.assertEqual((e.care_level(0), e.care_level(3), e.care_level(4), e.care_level(9),
                           e.care_level(10)), ("great", "great", "good", "good", "poor"))
-        for mistakes, likely in ((0, "hotaruppi"), (5, "kinopon"), (20, "karepachi")):
+        for mistakes, likely in ((0, "great"), (5, "normal"), (20, "neglected")):
             rng = random.Random(7)
-            c = Counter(e.adult_form(mistakes, rng) for _ in range(3000))
+            c = Counter(e.adult_grade(mistakes, rng) for _ in range(3000))
             self.assertEqual(c.most_common(1)[0][0], likely)
-            self.assertEqual(set(c), {"hotaruppi", "kinopon", "karepachi"})  # sorprese possibili
+            self.assertEqual(set(c), {"great", "normal", "neglected"})  # sorprese possibili
 
     def test_zero_weight_never_drawn_and_seeded_draw_is_repeatable(self):
         import random
-        self.cfg["evolution"]["great"] = {"hotaruppi": 0, "kinopon": 1, "karepachi": 0}
-        self.assertEqual({self.engine.adult_form(0, random.Random(i)) for i in range(50)},
-                         {"kinopon"})
+        self.cfg["evolution"]["great"] = {"great": 0, "normal": 1, "neglected": 0}
+        self.assertEqual({self.engine.adult_grade(0, random.Random(i)) for i in range(50)},
+                         {"normal"})
         s1, s2 = self.hatch(), self.hatch()
         s2.rng_seed = s1.rng_seed
         s2.rng_counter = s1.rng_counter
-        self.assertEqual(self.engine.adult_form(5, self.engine._rand(s1)),
-                         self.engine.adult_form(5, self.engine._rand(s2)))
+        self.assertEqual(self.engine.adult_grade(5, self.engine._rand(s1)),
+                         self.engine.adult_grade(5, self.engine._rand(s2)))
 
     def test_sloppy_care_becomes_kinopon_or_karepachi(self):
         # qui conta il percorso delle cure: estrazione resa certa (great->Hotaruppi, ...)
-        self.cfg["evolution"] = {"great": {"hotaruppi": 1, "kinopon": 0, "karepachi": 0},
-                                 "good": {"hotaruppi": 0, "kinopon": 1, "karepachi": 0},
-                                 "poor": {"hotaruppi": 0, "kinopon": 0, "karepachi": 1}}
+        self.cfg["evolution"] = {"great": {"great": 1, "normal": 0, "neglected": 0},
+                                 "good": {"great": 0, "normal": 1, "neglected": 0},
+                                 "poor": {"great": 0, "normal": 0, "neglected": 1}}
         def sloppy(s):  # controlla solo ogni 12 ore
             hour = self.clock.local(self.clock.now()).hour
             if hour not in (9, 21):
@@ -388,7 +389,7 @@ class Leaving(EngineCase):
         s = self._well_fed_at(local_ts(2026, 3, 3, 20, 0))
         self.clock.set(local_ts(2026, 3, 4, 9, 0))
         self.engine.advance(s)
-        self.assertEqual(s.phase, "mokkun")
+        self.assertEqual(s.phase, "teen")
         self.assertIsNone(s.sick_since)
 
     def test_a_long_day_away_is_survived(self):
@@ -480,7 +481,7 @@ class ClockAbuse(EngineCase):
 
 
 class StatusView(EngineCase):
-    KEYS = {"schema", "notices", "spirit_id", "phase", "form", "born_at", "age_seconds",
+    KEYS = {"schema", "notices", "spirit_id", "phase", "form", "line", "born_at", "age_seconds",
             "phase_ends_at", "needs", "weight", "mood", "animation", "sick", "asleep",
             "napping", "nap_ends_at", "away", "away_since", "favorite_food", "garden", "story_told", "light_on", "poops", "care_mistakes", "alerts", "clock_behind", "left_at",
             "leave_reason", "events"}

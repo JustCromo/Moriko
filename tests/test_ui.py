@@ -28,9 +28,10 @@ class ViewModel(EngineCase):
         self.assertIn("tre settimane", v.message)
 
     def test_egg_shows_countdown_and_no_buttons(self):
-        s = self.engine.new_egg()
+        s = self.engine.new_egg("muschio")
         v = self.view(s)
         self.assertEqual((v.kind, v.actions, v.title), ("egg", (), "Ghiandino"))
+        self.assertEqual(self.view(self.engine.new_egg("roccia")).title, "Geodino")
         self.assertEqual(v.message, "Si schiude tra 10 min.")
 
     def test_living_uses_form_name_not_a_custom_name(self):
@@ -160,7 +161,7 @@ class ViewModel(EngineCase):
 
     def test_album_rows_newest_first_and_mature_wording(self):
         entries = [
-            {"form": "mokko", "final_phase": "mokko", "born_at": 0, "left_at": 3 * 86400,
+            {"form": "mokko", "final_phase": "baby", "born_at": 0, "left_at": 3 * 86400,
              "reason": "neglect"},
             {"form": "kinopon", "final_phase": "farewell_ready", "born_at": 0,
              "left_at": 24 * 86400, "reason": "farewell"},
@@ -313,7 +314,7 @@ class Evolution(EngineCase):
 
     def test_news_appears_once_evolved_and_fades(self):
         s = self.hatch()
-        s.phase, s.form = "mokkun", "mokkun"
+        s.phase, s.form = "teen", "mokkun"
         self.engine._next_phase(s, self.clock.now())
         st = self.engine.status(s)
         nid, text = vm.news(st, self.t, self.clock.now())
@@ -339,10 +340,13 @@ class Evolution(EngineCase):
         self.assertEqual(vm.seen_forms([{"form": "kinopon"}]), {"mokko", "mokkun", "kinopon"})
         self.assertEqual(vm.seen_forms([{"form": "mokko"}], {"form": "mokkun"}),
                          {"mokko", "mokkun"})
-        rows = vm.collection([{"form": "karepachi"}, {"form": "evil"}], None, self.t)
+        self.assertEqual(vm.seen_forms([{"form": "kirarin"}], {"form": "puru"}),
+                         {"koro", "korokko", "kirarin", "puru"})
+        rows = vm.collection([{"form": "karepachi"}, {"form": "evil"}, {"form": 3}], None, self.t)
         self.assertEqual([r[0] for r in rows], list(vm.COLLECTION))
-        self.assertEqual([r[2] for r in rows], [True, True, False, False, True])
-        self.assertEqual(rows[2][1], "???")
+        self.assertEqual(len(rows), 15)                          # 3 linee x 5 forme, uova escluse
+        self.assertEqual([r[0] for r in rows if r[2]], ["mokko", "mokkun", "karepachi"])
+        self.assertEqual(dict((r[0], r[1]) for r in rows)["hotaruppi"], "???")
 
 
 class NewsExport(EngineCase):
@@ -352,7 +356,7 @@ class NewsExport(EngineCase):
         s = self.hatch()
         d = vm.export(vm.build(self.engine.status(s), t, self.cfg, self.clock.now()), sprites, t)
         self.assertIsNone(d["news"])
-        s.phase, s.form = "mokko", "mokko"
+        s.phase, s.form = "baby", "mokko"
         self.engine._next_phase(s, self.clock.now())
         d = vm.export(vm.build(self.engine.status(s), t, self.cfg, self.clock.now()), sprites, t)
         self.assertEqual(d["news"]["text"], "Mokko è diventato Mokkun!")

@@ -50,7 +50,8 @@ class Install(unittest.TestCase):
         # il comando installato funziona da solo, senza la cartella del progetto
         self.assertEqual(self.moriko("--version").stdout.strip(), "moriko 0.1.0")
         self.assertEqual(self.moriko("egg").returncode, 0)
-        self.assertIn("Ghiandino (egg)", self.moriko("status").stdout)   # LANG=C: inglese
+        out = self.moriko("status").stdout                              # LANG=C: inglese
+        self.assertTrue(any(f"{n} (egg)" in out for n in ("Ghiandino", "Gocciolo", "Geodino")), out)
         if shutil.which("desktop-file-validate"):
             v = subprocess.run(["desktop-file-validate", str(self.menu)], capture_output=True,
                                text=True)

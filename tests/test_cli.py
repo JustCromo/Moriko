@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from moriko import cli
+from moriko.lines import ADULT_FORMS, LINES
 
 from .helpers import START
 
@@ -61,16 +62,17 @@ class Cli(unittest.TestCase):
         self.now += 11 * 60 + 6 * 3600
         code, data = self.json_cli("feed", "berry")
         self.assertEqual((code, data["command"]), (0, "feed"))
-        self.assertEqual(data["status"]["phase"], "mokko")
+        self.assertEqual(data["status"]["phase"], "baby")
         code, data = self.json_cli("pet")
         self.assertEqual(data["result"], "happy")
         code, data = self.json_cli("clean")
         self.assertEqual((code, data["error"]["code"]), (1, "nothing_to_clean"))
         code, data = self.json_cli("status")
         self.assertEqual(code, 0)
-        self.assertEqual(data["status"]["form"], "mokko")
+        self.assertEqual(data["status"]["form"], LINES[data["status"]["line"]].baby)
         code, out, _ = self.run_cli("status")
-        self.assertTrue(out.startswith("Mokko (cucciolo)"))
+        baby = LINES[data["status"]["line"]].baby.capitalize()
+        self.assertTrue(out.startswith(f"{baby} (cucciolo)"), out)
         self.assertIn("Sazietà", out)
 
     def test_usage_errors_exit_2(self):
@@ -111,10 +113,10 @@ class Cli(unittest.TestCase):
 
     def test_bad_user_config_exit_2(self):
         self.config_file.parent.mkdir(parents=True)
-        self.config_file.write_text("[time]\nmokko_days = -1\n")
+        self.config_file.write_text("[time]\nbaby_days = -1\n")
         code, _, err = self.run_cli("status")
         self.assertEqual(code, 2)
-        self.assertIn("time.mokko_days", err)
+        self.assertIn("time.baby_days", err)
         code, data = self.json_cli("status")
         self.assertEqual(data["error"]["code"], "config_bad_value")
 
@@ -129,8 +131,8 @@ class Cli(unittest.TestCase):
         # Vita brevissima da configurazione: tutto in pochi minuti finti
         self.config_file.parent.mkdir(parents=True)
         self.config_file.write_text(
-            "[time]\negg_minutes = 1\negg_wobble_minutes = 0\nmokko_days = 0.01\n"
-            "mokkun_days = 0.01\nadult_days = 0.01\nmature_days = 0.01\n")
+            "[time]\negg_minutes = 1\negg_wobble_minutes = 0\nbaby_days = 0.01\n"
+            "teen_days = 0.01\nadult_days = 0.01\nmature_days = 0.01\n")
         self.assertEqual(self.run_cli("egg")[0], 0)
         self.assertEqual(self.run_cli("goodbye")[0], 1)
         self.now += 2 * 3600
@@ -142,7 +144,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 0)
         code, data = self.json_cli("album")
         self.assertEqual(len(data["album"]), 1)
-        self.assertIn(data["album"][0]["form"], ("hotaruppi", "kinopon", "karepachi"))  # a sorte
+        self.assertIn(data["album"][0]["form"], ADULT_FORMS)              # linea e adulto a sorte
         self.assertEqual(data["album"][0]["reason"], "farewell")
         code, out, _ = self.run_cli("album")
         self.assertIn(data["album"][0]["form"].capitalize(), out)
@@ -196,9 +198,10 @@ class Cli(unittest.TestCase):
         self.run_cli("egg")
         self.now += 11 * 60
         code, data = self.json_cli("view")
-        self.assertEqual((data["view"]["kind"], data["view"]["title"]), ("living", "Mokko"))
+        self.assertEqual(data["view"]["kind"], "living")
+        self.assertIn(data["view"]["title"], [line.baby.capitalize() for line in LINES.values()])
         code, out, _ = self.run_cli("view")
-        self.assertTrue(out.startswith("Mokko"))
+        self.assertTrue(out.startswith(data["view"]["title"]))
 
     def test_corrupt_state_message(self):
         self.run_cli("egg")

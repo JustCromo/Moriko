@@ -19,15 +19,15 @@ repeat_hours = 3           # lo stesso avviso al massimo ogni tante ore
 tick_seconds = 60          # passo della simulazione
 egg_minutes = 10           # dall'uovo alla schiusa
 egg_wobble_minutes = 2     # ultimi minuti in cui l'uovo dondola
-mokko_days = 2             # cucciolo
-mokkun_days = 5            # giovane
+baby_days = 2              # cucciolo
+teen_days = 5              # giovane
 adult_days = 10            # adulto
 mature_days = 7            # maturo; poi aspetta il tuo saluto
 
 [sleep]
 start = "22:30"            # ora locale in cui si addormenta
 end = "07:30"              # ora locale in cui si sveglia
-dusk = "19:00"             # da quest'ora fino al sonno Hotaruppi si illumina
+dusk = "19:00"             # da quest'ora fino al sonno gli spiriti luminosi brillano
 satiety_factor = 0.33      # la fame scende a questa frazione mentre dorme
 happiness_factor = 0.25
 hygiene_factor = 0.5
@@ -97,8 +97,8 @@ per_day = 1                # in media al giorno, da sveglio e in salute
 hygiene = 100              # igiene dopo la doccia
 
 [weight]
-mokko = 5                  # peso di base per fase (grammi)
-mokkun = 10
+baby = 5                   # peso di base per fase (grammi)
+teen = 10
 adult = 18
 mature = 18
 burn_per_day = 2           # peso perso al giorno da sveglio, mai sotto la base
@@ -135,25 +135,27 @@ guess_rounds = 5           # turni di una partita sul palco
 critical_minutes = 60      # bisogno a "critical" o sotto per tanti minuti da sveglio
 poop_minutes = 180         # cacca lasciata a terra
 sick_minutes = 360         # malattia non curata
-hotaruppi_max = 3          # fino a tanti errori: cure splendide (tabella evolution.great)
-kinopon_max = 9            # fino a tanti: cure buone (evolution.good); oltre: evolution.poor
+great_max = 3              # fino a tanti errori: cure splendide (tabella evolution.great)
+good_max = 9               # fino a tanti: cure buone (evolution.good); oltre: evolution.poor
 
 # Chi diventa da adulto è estratto a sorte, come in un Tamagotchi: le cure spostano solo
 # le probabilità. Numeri = "parti" (non serve che facciano 100); tutti uguali = puro caso.
+# great / normal / neglected = le tre forme adulte di ogni linea (sezione "lines" di
+# sprites.json): per il muschio Hotaruppi, Kinopon e Karepachi.
 [evolution.great]
-hotaruppi = 60
-kinopon = 30
-karepachi = 10
+great = 60
+normal = 30
+neglected = 10
 
 [evolution.good]
-hotaruppi = 25
-kinopon = 50
-karepachi = 25
+great = 25
+normal = 50
+neglected = 25
 
 [evolution.poor]
-hotaruppi = 10
-kinopon = 30
-karepachi = 60
+great = 10
+normal = 30
+neglected = 60
 
 [leave]                    # quando se ne va, triste
 sick_hours = 24            # malato e non curato

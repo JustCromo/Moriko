@@ -50,10 +50,10 @@ class EngineCase(unittest.TestCase):
         self.cfg = default_cfg()
         self.engine = Engine(self.cfg, self.clock)
 
-    def hatch(self) -> State:
-        s = self.engine.new_egg()
+    def hatch(self, line: str = "muschio") -> State:
+        s = self.engine.new_egg(line)
         self.step(s, minutes=11)
-        self.assertEqual(s.phase, "mokko")
+        self.assertEqual(s.phase, "baby")
         return s
 
     def step(self, s: State, *, minutes: float = 0, hours: float = 0, days: float = 0) -> None:
@@ -73,7 +73,7 @@ class EngineCase(unittest.TestCase):
     # Un "padrone" attento: controlla ogni ora.
     def good_care(self, s: State) -> None:
         e = self.engine
-        if s.phase not in ("mokko", "mokkun", "adult", "mature"):
+        if s.phase not in ("baby", "teen", "adult", "mature"):
             return
         if s.poops:
             e.clean(s)
@@ -130,5 +130,5 @@ class DiskCase(EngineCase):
         self.app.egg()
         self.clock.advance(minutes=11)
         st = self.app.status()
-        self.assertEqual(st["phase"], "mokko")
+        self.assertEqual(st["phase"], "baby")
         return st

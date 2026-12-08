@@ -29,8 +29,8 @@ _RANGES: dict[str, tuple[float, float]] = {
     "time.tick_seconds": (1, 3600),
     "time.egg_minutes": (0.1, 10_000),
     "time.egg_wobble_minutes": (0, 10_000),
-    "time.mokko_days": (0.001, 365),
-    "time.mokkun_days": (0.001, 365),
+    "time.baby_days": (0.001, 365),
+    "time.teen_days": (0.001, 365),
     "time.adult_days": (0.001, 365),
     "time.mature_days": (0.001, 365),
     "sleep.satiety_factor": (0, 10),
@@ -43,7 +43,7 @@ _RANGES: dict[str, tuple[float, float]] = {
     "bath.hygiene": (0, 100),
     "poop.max": (0, 50),
     "pet.spam_clicks": (2, 100),
-    "care.hotaruppi_max": (0, 100_000),
+    "care.great_max": (0, 100_000),
     "play.min_energy": (0, 100),
     "nap.minutes": (1, 240),
     "nap.energy": (0, 100),
@@ -51,7 +51,7 @@ _RANGES: dict[str, tuple[float, float]] = {
     "play.max_happiness_per_hour": (0, 100),
     "play.guess_rounds": (1, 50),
     "play.acorn_points": (1, 100),
-    "care.kinopon_max": (0, 100_000),
+    "care.good_max": (0, 100_000),
     "stage.scale": (1, 8),
     "stage.bottom_margin": (0, 4000),
     "stage.side_margin": (0, 4000),
@@ -66,7 +66,7 @@ _RANGES: dict[str, tuple[float, float]] = {
     "garden.happiness": (0, 100),
     "garden.harvest_happiness": (0, 100),
 }
-_INTEGER_KEYS = {"poop.max", "pet.spam_clicks", "play.guess_rounds", "play.acorn_points", "care.hotaruppi_max", "care.kinopon_max",
+_INTEGER_KEYS = {"poop.max", "pet.spam_clicks", "play.guess_rounds", "play.acorn_points", "care.great_max", "care.good_max",
                  "health.poops_bad", "stage.scale", "stage.bottom_margin", "stage.side_margin",
                  }
 STAGE_MODES = ("auto", "layer", "x11")
@@ -122,9 +122,22 @@ def _read_user_file(path: Path) -> dict:
         raise MorikoError("config_invalid", path=str(path), detail=exc.strerror or str(exc)) from None
 
 
+# Chiavi rinominate quando sono arrivate le altre linee: i file vecchi valgono ancora.
+_OLD_KEYS = {"time.mokko_days": "baby_days", "time.mokkun_days": "teen_days",
+             "weight.mokko": "baby", "weight.mokkun": "teen",
+             "care.hotaruppi_max": "great_max", "care.kinopon_max": "good_max"}
+_OLD_ADULTS = {"hotaruppi": "great", "kinopon": "normal", "karepachi": "neglected"}
+
+
 def _merge(base: dict, user: dict, path: Path, prefix: str) -> None:
     for key, value in user.items():
         dotted = f"{prefix}{key}"
+        if dotted in _OLD_KEYS:
+            key = _OLD_KEYS[dotted]
+        elif prefix.startswith("evolution.") and key in _OLD_ADULTS:
+            key = _OLD_ADULTS[key]
+        if key in user and key != dotted.rsplit(".", 1)[-1]:
+            raise MorikoError("config_bad_value", path=str(path), key=dotted)   # vecchio e nuovo insieme
         if key not in base:
             raise MorikoError("config_unknown_key", path=str(path), key=dotted)
         if isinstance(base[key], dict):
@@ -193,8 +206,8 @@ def validate(cfg: dict, path: Path) -> None:
         raise bad("time.egg_wobble_minutes")
     if cfg["poop"]["min_hours_after_meal"] > cfg["poop"]["max_hours_after_meal"]:
         raise bad("poop.min_hours_after_meal")
-    if cfg["care"]["hotaruppi_max"] > cfg["care"]["kinopon_max"]:
-        raise bad("care.hotaruppi_max")
+    if cfg["care"]["great_max"] > cfg["care"]["good_max"]:
+        raise bad("care.great_max")
     if cfg["needs"]["critical"] > cfg["needs"]["low"]:
         raise bad("needs.critical")
     for level, weights in cfg["evolution"].items():

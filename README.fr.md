@@ -16,7 +16,7 @@
 ## 🌱 Moriko, c'est quoi ?
 
 Moriko est un petit **animal virtuel** pour Linux, dans l'esprit des animaux de poche des
-années 90. Il naît d'un gland, se promène en bas de ton écran pendant que tu travailles et
+années 90. Il naît d'un œuf de la forêt, se promène en bas de ton écran pendant que tu travailles et
 a besoin de toi : il a faim, sommeil, il se salit, il veut jouer et parfois il tombe
 malade. Si tu t'en occupes bien, il devient un esprit adulte heureux.
 
@@ -32,24 +32,19 @@ malade. Si tu t'en occupes bien, il devient un esprit adulte heureux.
 
 ## 🍃 Les esprits
 
-Chaque Moriko commence par un œuf et grandit en quelques jours. Ce qu'il devient dépend de
-tes soins, avec une pincée de chance.
+Chaque Moriko naît d'un œuf mystère venant de l'une des trois familles de la forêt, tirée au hasard : un gland 🌿, un galet de rivière 💧 ou une géode 🪨. Il grandit en quelques jours, et l'adulte qu'il devient dépend de tes soins, avec une pincée de chance.
 
 <table align="center">
-  <tr>
-    <td align="center"><img src="docs/images/forms/ghiandino.png" width="96"><br><b>Ghiandino</b><br><sub>l'œuf : un gland moussu.<br>Il éclot après 10 minutes.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokko.png" width="96"><br><b>Mokko</b><br><sub>le bébé : une petite<br>boule de mousse.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokkun.png" width="96"><br><b>Mokkun</b><br><sub>le jeune : deux feuilles<br>et de petits pieds.</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/forms/hotaruppi.png" width="96"><br><b>Hotaruppi</b><br><sub>un esprit luciole qui brille la nuit.<br>Pour les meilleurs soigneurs.</sub></td>
-    <td align="center"><img src="docs/images/forms/kinopon.png" width="96"><br><b>Kinopon</b><br><sub>un joyeux esprit champignon.<br>Pour des soins bons et normaux.</sub></td>
-    <td align="center"><img src="docs/images/forms/karepachi.png" width="96"><br><b>Karepachi</b><br><sub>une feuille morte grognonne.<br>Quand il s'est senti un peu oublié.</sub></td>
-  </tr>
+  <tr><th></th><th><sub>Œuf</sub></th><th><sub>Bébé</sub></th><th><sub>Jeune</sub></th><th><sub>Soins parfaits</sub></th><th><sub>Soins normaux</sub></th><th><sub>Un peu oublié</sub></th></tr>
+  <tr><td align="center"><b>🌿 Mousse</b></td><td align="center"><img src="docs/images/forms/ghiandino.png" width="72" alt="Ghiandino"><br><sub><b>Ghiandino</b></sub></td><td align="center"><img src="docs/images/forms/mokko.png" width="72" alt="Mokko"><br><sub><b>Mokko</b></sub></td><td align="center"><img src="docs/images/forms/mokkun.png" width="72" alt="Mokkun"><br><sub><b>Mokkun</b></sub></td><td align="center"><img src="docs/images/forms/hotaruppi.png" width="72" alt="Hotaruppi"><br><sub><b>Hotaruppi</b></sub></td><td align="center"><img src="docs/images/forms/kinopon.png" width="72" alt="Kinopon"><br><sub><b>Kinopon</b></sub></td><td align="center"><img src="docs/images/forms/karepachi.png" width="72" alt="Karepachi"><br><sub><b>Karepachi</b></sub></td></tr>
+  <tr><td align="center"><b>💧 Ruisseau</b></td><td align="center"><img src="docs/images/forms/gocciolo.png" width="72" alt="Gocciolo"><br><sub><b>Gocciolo</b></sub></td><td align="center"><img src="docs/images/forms/puru.png" width="72" alt="Puru"><br><sub><b>Puru</b></sub></td><td align="center"><img src="docs/images/forms/pururin.png" width="72" alt="Pururin"><br><sub><b>Pururin</b></sub></td><td align="center"><img src="docs/images/forms/kawappi.png" width="72" alt="Kawappi"><br><sub><b>Kawappi</b></sub></td><td align="center"><img src="docs/images/forms/hasupon.png" width="72" alt="Hasupon"><br><sub><b>Hasupon</b></sub></td><td align="center"><img src="docs/images/forms/doromochi.png" width="72" alt="Doromochi"><br><sub><b>Doromochi</b></sub></td></tr>
+  <tr><td align="center"><b>🪨 Roche</b></td><td align="center"><img src="docs/images/forms/geodino.png" width="72" alt="Geodino"><br><sub><b>Geodino</b></sub></td><td align="center"><img src="docs/images/forms/koro.png" width="72" alt="Koro"><br><sub><b>Koro</b></sub></td><td align="center"><img src="docs/images/forms/korokko.png" width="72" alt="Korokko"><br><sub><b>Korokko</b></sub></td><td align="center"><img src="docs/images/forms/kirarin.png" width="72" alt="Kirarin"><br><sub><b>Kirarin</b></sub></td><td align="center"><img src="docs/images/forms/iwamaru.png" width="72" alt="Iwamaru"><br><sub><b>Iwamaru</b></sub></td><td align="center"><img src="docs/images/forms/sabikko.png" width="72" alt="Sabikko"><br><sub><b>Sabikko</b></sub></td></tr>
 </table>
 
+Hotaruppi et Kirarin brillent le soir ; Karepachi, Doromochi et Sabikko sont un peu grognons.
+
 À la fin de sa vie, il te dit au revoir et rejoint ton **album**. Puis un nouvel œuf
-t'attend. Arriveras-tu à élever les trois adultes ?
+t'attend. Arriveras-tu à compléter la collection des 15 esprits ?
 
 <p align="center"><img src="docs/images/app/album.png" width="70%" alt="L'album des esprits"></p>
 

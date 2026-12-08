@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from .. import lines as lines_mod
 from ..config import hhmm_minutes
 
 ALERTS = ("sick", "hungry", "dirty", "poop", "sad", "tired", "goodbye")
@@ -63,7 +64,7 @@ class Planner:
 
 def message(kind: str, detail: str, status: dict, t) -> str:
     """Il testo di una notifica, nella lingua scelta."""
-    name = t(f"form.{status.get('form') or 'mokko'}")
+    name = t(f"form.{status.get('form') or lines_mod.LINES[lines_mod.DEFAULT_LINE].baby}")
     if kind == "alert":
         return f"{name} {t('alert.' + detail)}"
     etype, _, edetail = detail.partition(":")

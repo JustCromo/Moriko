@@ -6,12 +6,16 @@ import math
 import re
 from dataclasses import asdict, dataclass, field
 
+from . import lines as lines_mod
+
 STATE_VERSION = 1
 
-PHASES = ("egg", "mokko", "mokkun", "adult", "mature", "farewell_ready", "gone")
-LIVING_PHASES = ("mokko", "mokkun", "adult", "mature")
-FORMS = ("ghiandino", "mokko", "mokkun", "hotaruppi", "kinopon", "karepachi")
-ADULT_FORMS = ("hotaruppi", "kinopon", "karepachi")
+PHASES = ("egg", "baby", "teen", "adult", "mature", "farewell_ready", "gone")
+LIVING_PHASES = ("baby", "teen", "adult", "mature")
+# Le fasi da cucciolo e da giovane si chiamavano come le forme della linea del muschio.
+OLD_PHASES = {"mokko": "baby", "mokkun": "teen"}
+FORMS = lines_mod.FORMS          # tutte le forme di tutte le linee (da sprites.json)
+ADULT_FORMS = lines_mod.ADULT_FORMS
 NEEDS = ("satiety", "happiness", "hygiene", "energy", "health")
 CARE_NEEDS = ("satiety", "happiness", "hygiene", "energy")
 LEAVE_REASONS = ("farewell", "neglect", "illness")
@@ -46,6 +50,7 @@ class State:
     phase_started_at: float
     last_tick: float
     version: int = STATE_VERSION
+    line: str = lines_mod.DEFAULT_LINE   # linea evolutiva (sezione "lines" di sprites.json)
     rng_counter: int = 0
     needs: dict[str, float] = field(default_factory=lambda: {k: 100.0 for k in NEEDS})
     weight: float = 0.0
@@ -128,6 +133,11 @@ def _choice(raw: dict, key: str, options: tuple[str, ...], optional: bool = Fals
     return val
 
 
+def old_phase(val: object) -> object:
+    """Nome di fase di un file vecchio -> nome attuale (il resto passa com'è)."""
+    return OLD_PHASES.get(val, val) if isinstance(val, str) else val
+
+
 def _ts(raw: dict, key: str) -> float:
     return _num(raw, key, MIN_TS, MAX_TS)
 
@@ -161,8 +171,11 @@ def from_dict(raw: object) -> State:
     if not isinstance(rng_seed, str) or not _SPIRIT_ID.match(rng_seed):
         raise InvalidState("rng_seed")
 
-    phase = _choice(raw, "phase", PHASES)
+    phase = _choice({"phase": old_phase(raw.get("phase"))}, "phase", PHASES)
     form = _choice(raw, "form", FORMS)
+    line = raw.get("line", lines_mod.line_of(form))       # stati vecchi: dalla forma
+    if not isinstance(line, str) or line not in lines_mod.LINES:
+        raise InvalidState("line")
     born_at = _ts(raw, "born_at")
     phase_started_at = _ts(raw, "phase_started_at")
     last_tick = _ts(raw, "last_tick")
@@ -225,7 +238,8 @@ def from_dict(raw: object) -> State:
                        "detail": detail})
 
     state = State(
-        spirit_id=spirit_id, rng_seed=rng_seed, phase=phase, form=form, born_at=born_at,
+        spirit_id=spirit_id, rng_seed=rng_seed, phase=phase, form=form, line=line,
+        born_at=born_at,
         phase_started_at=phase_started_at, last_tick=last_tick,
         rng_counter=_int(raw, "rng_counter", 0, MAX_COUNTER),
         needs=needs,
@@ -254,7 +268,8 @@ def from_dict(raw: object) -> State:
         play_window_gain=_opt_num(raw, "play_window_gain", 0, 100) or 0.0,  # stati vecchi: 0
         left_at=_opt_ts(raw, "left_at"),
         leave_reason=_choice(raw, "leave_reason", LEAVE_REASONS, optional=True),
-        final_phase=_choice(raw, "final_phase", PHASES, optional=True),
+        final_phase=_choice({"final_phase": old_phase(raw.get("final_phase"))},
+                            "final_phase", PHASES, optional=True),
         album_recorded=_bool(raw, "album_recorded"),
         events=events, event_seq=event_seq,
     )
@@ -264,10 +279,12 @@ def from_dict(raw: object) -> State:
 
 def _check_consistency(s: State) -> None:
     """Regole tra campi: una fase e una forma che non stanno insieme sono manomissione."""
+    line = lines_mod.LINES[s.line]
+    adults = tuple(line.adult.values())
     allowed_forms = {
-        "egg": ("ghiandino",), "mokko": ("mokko",), "mokkun": ("mokkun",),
-        "adult": ADULT_FORMS, "mature": ADULT_FORMS, "farewell_ready": ADULT_FORMS,
-        "gone": FORMS,
+        "egg": (line.egg,), "baby": (line.baby,), "teen": (line.teen,),
+        "adult": adults, "mature": adults, "farewell_ready": adults,
+        "gone": line.forms,
     }
     if s.form not in allowed_forms[s.phase]:
         raise InvalidState("form")

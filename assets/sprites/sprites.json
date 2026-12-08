@@ -34,6 +34,52 @@
         }
       }
     },
+    "gocciolo": {
+      "description": "Uovo della linea del ruscello: sasso di fiume levigato",
+      "animations": {
+        "idle": {
+          "file": "characters/gocciolo/idle.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "wobble": {
+          "file": "characters/gocciolo/wobble.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "hatch": {
+          "file": "characters/gocciolo/hatch.png",
+          "frames": 6,
+          "fps": 4,
+          "loop": false
+        }
+      }
+    },
+    "geodino": {
+      "description": "Uovo della linea della roccia: geode grezzo, dalle crepe esce luce viola",
+      "animations": {
+        "idle": {
+          "file": "characters/geodino/idle.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "wobble": {
+          "file": "characters/geodino/wobble.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "hatch": {
+          "file": "characters/geodino/hatch.png",
+          "frames": 6,
+          "fps": 4,
+          "loop": false
+        }
+      }
+    },
     "mokko": {
       "description": "Cucciolo: pallina di muschio",
       "animations": {
@@ -574,6 +620,1082 @@
           "loop": true
         }
       }
+    },
+    "puru": {
+      "description": "Cucciolo: goccia d'acqua",
+      "animations": {
+        "idle": {
+          "file": "characters/puru/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/puru/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/puru/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/puru/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/puru/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/puru/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/puru/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/puru/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/puru/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/puru/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/puru/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/puru/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/puru/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/puru/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/puru/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/puru/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/puru/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "pururin": {
+      "description": "Giovane: goccia con un cappellino di ninfea",
+      "animations": {
+        "idle": {
+          "file": "characters/pururin/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/pururin/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/pururin/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/pururin/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/pururin/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/pururin/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/pururin/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/pururin/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/pururin/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/pururin/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/pururin/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/pururin/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/pururin/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/pururin/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/pururin/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/pururin/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/pururin/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "kawappi": {
+      "description": "Adulto, cura ottima: spirito ranocchio del ruscello con la ninfea in testa",
+      "animations": {
+        "idle": {
+          "file": "characters/kawappi/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/kawappi/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/kawappi/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/kawappi/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/kawappi/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/kawappi/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/kawappi/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/kawappi/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/kawappi/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/kawappi/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/kawappi/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/kawappi/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/kawappi/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/kawappi/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/kawappi/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/kawappi/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/kawappi/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "hasupon": {
+      "description": "Adulto, cura normale: spirito fiore di loto",
+      "animations": {
+        "idle": {
+          "file": "characters/hasupon/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/hasupon/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/hasupon/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/hasupon/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/hasupon/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/hasupon/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/hasupon/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/hasupon/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/hasupon/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/hasupon/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/hasupon/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/hasupon/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/hasupon/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/hasupon/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/hasupon/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/hasupon/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/hasupon/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "doromochi": {
+      "description": "Adulto, trascurato: fango brontolone con un rametto",
+      "animations": {
+        "idle": {
+          "file": "characters/doromochi/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/doromochi/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/doromochi/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/doromochi/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/doromochi/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/doromochi/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/doromochi/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/doromochi/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/doromochi/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/doromochi/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/doromochi/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/doromochi/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/doromochi/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/doromochi/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/doromochi/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/doromochi/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/doromochi/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "koro": {
+      "description": "Cucciolo: sassolino con un ciuffo di muschio",
+      "animations": {
+        "idle": {
+          "file": "characters/koro/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/koro/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/koro/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/koro/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/koro/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/koro/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/koro/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/koro/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/koro/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/koro/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/koro/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/koro/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/koro/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/koro/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/koro/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/koro/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/koro/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "korokko": {
+      "description": "Giovane: sasso con una scheggia di cristallo",
+      "animations": {
+        "idle": {
+          "file": "characters/korokko/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/korokko/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/korokko/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/korokko/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/korokko/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/korokko/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/korokko/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/korokko/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/korokko/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/korokko/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/korokko/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/korokko/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/korokko/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/korokko/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/korokko/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/korokko/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/korokko/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "kirarin": {
+      "description": "Adulto, cura ottima: spirito di cristallo; 'glow' e 'sleep' brillano di notte",
+      "animations": {
+        "idle": {
+          "file": "characters/kirarin/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/kirarin/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/kirarin/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/kirarin/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/kirarin/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/kirarin/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/kirarin/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/kirarin/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/kirarin/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/kirarin/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/kirarin/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/kirarin/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/kirarin/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/kirarin/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/kirarin/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/kirarin/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/kirarin/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "glow": {
+          "file": "characters/kirarin/glow.png",
+          "frames": 2,
+          "fps": 3,
+          "loop": true
+        }
+      }
+    },
+    "iwamaru": {
+      "description": "Adulto, cura normale: masso tondo con muschio e fiorellino",
+      "animations": {
+        "idle": {
+          "file": "characters/iwamaru/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/iwamaru/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/iwamaru/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/iwamaru/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/iwamaru/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/iwamaru/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/iwamaru/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/iwamaru/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/iwamaru/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/iwamaru/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/iwamaru/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/iwamaru/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/iwamaru/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/iwamaru/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/iwamaru/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/iwamaru/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/iwamaru/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "sabikko": {
+      "description": "Adulto, trascurato: sasso arrugginito e crepato, brontolone",
+      "animations": {
+        "idle": {
+          "file": "characters/sabikko/idle.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "walk": {
+          "file": "characters/sabikko/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "eat": {
+          "file": "characters/sabikko/eat.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "sleep": {
+          "file": "characters/sabikko/sleep.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "happy": {
+          "file": "characters/sabikko/happy.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "sad": {
+          "file": "characters/sabikko/sad.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sick": {
+          "file": "characters/sabikko/sick.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "angry": {
+          "file": "characters/sabikko/angry.png",
+          "frames": 2,
+          "fps": 6,
+          "loop": true
+        },
+        "bathe": {
+          "file": "characters/sabikko/bathe.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "wave": {
+          "file": "characters/sabikko/wave.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "look": {
+          "file": "characters/sabikko/look.png",
+          "frames": 3,
+          "fps": 1,
+          "loop": false
+        },
+        "yawn": {
+          "file": "characters/sabikko/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/sabikko/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/sabikko/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/sabikko/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/sabikko/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/sabikko/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      }
     }
   },
   "objects": {
@@ -755,6 +1877,38 @@
         16,
         16
       ]
+    }
+  },
+  "lines": {
+    "muschio": {
+      "egg": "ghiandino",
+      "baby": "mokko",
+      "teen": "mokkun",
+      "adult": {
+        "great": "hotaruppi",
+        "normal": "kinopon",
+        "neglected": "karepachi"
+      }
+    },
+    "ruscello": {
+      "egg": "gocciolo",
+      "baby": "puru",
+      "teen": "pururin",
+      "adult": {
+        "great": "kawappi",
+        "normal": "hasupon",
+        "neglected": "doromochi"
+      }
+    },
+    "roccia": {
+      "egg": "geodino",
+      "baby": "koro",
+      "teen": "korokko",
+      "adult": {
+        "great": "kirarin",
+        "normal": "iwamaru",
+        "neglected": "sabikko"
+      }
     }
   }
 }

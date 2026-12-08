@@ -159,18 +159,21 @@ class Treasures(EngineCase):
     def test_finds_about_one_a_day_and_never_while_asleep_or_sick(self):
         e = self.engine
         s = self.hatch()
+        s.rng_seed = "5eed5eed5eed5eed"                # il caso dipende dal seme: test ripetibile
         found, hours = [], 0
         for _ in range(20 * 24):
             s.needs.update(satiety=90.0, happiness=90.0, hygiene=90.0, energy=90.0, health=100.0)
             s.poops.clear()
-            before = len(s.found)
+            s.sick_since = None                  # da malato non cerca: qui resta sano
+            last = s.event_seq
             self.step(s, hours=1)
             hours += 1
-            if len(s.found) > before:
-                self.assertFalse(s.asleep)
+            for ev in s.events:                  # trovato mentre era sveglio (di giorno)
+                if ev["type"] == "found" and ev["id"] > last:
+                    self.assertFalse(e.is_night(ev["at"]))
             found += s.found
             s.found = []
-            if s.phase not in ("mokko", "mokkun"):
+            if s.phase not in ("baby", "teen"):
                 break
         days = hours / 24
         self.assertTrue(0.4 * days <= len(found) <= 2.5 * days, (len(found), days))

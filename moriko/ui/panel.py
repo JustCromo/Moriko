@@ -19,6 +19,7 @@ from pathlib import Path
 from .gtk_common import PixelImage, StateWatcher, report_once  # carica GTK per primo
 from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
+from .. import lines as lines_mod
 from .. import autostart  # noqa: E402
 from .. import config as config_mod  # noqa: E402
 from ..app import App  # noqa: E402
@@ -506,21 +507,25 @@ class Panel:
         self.collection_count = Gtk.Label(css_classes=["moriko-chip"], valign=Gtk.Align.CENTER)
         top.append(self.collection_count)
         box.append(Gtk.WindowHandle(child=top))
-        self.collection_box = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
-        box.append(self.collection_box)
-        box.append(Gtk.Label(label=self.t("panel.treasures"), xalign=0,
-                             css_classes=["moriko-need-label"]))
+        # tutto il resto scorre: una riga per linea evolutiva, poi tesoretti e storia
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_end=8)
+        self.collection_box = Gtk.Grid(column_spacing=10, row_spacing=10,
+                                       column_homogeneous=True, halign=Gtk.Align.FILL)
+        inner.append(self.collection_box)
+        inner.append(Gtk.Label(label=self.t("panel.treasures"), xalign=0,
+                               css_classes=["moriko-need-label"]))
         self.treasure_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
                                         max_children_per_line=6, column_spacing=6,
                                         row_spacing=6, valign=Gtk.Align.START)
-        box.append(self.treasure_box)
-        box.append(Gtk.Label(label=self.t("panel.history"), xalign=0,
-                             css_classes=["moriko-need-label"]))
+        inner.append(self.treasure_box)
+        inner.append(Gtk.Label(label=self.t("panel.history"), xalign=0,
+                               css_classes=["moriko-need-label"]))
         self.album_list = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
                                       max_children_per_line=2, min_children_per_line=2,
                                       column_spacing=10, row_spacing=10, homogeneous=True,
                                       valign=Gtk.Align.START)
-        scroll = Gtk.ScrolledWindow(child=self.album_list, vexpand=True,
+        inner.append(self.album_list)
+        scroll = Gtk.ScrolledWindow(child=inner, vexpand=True,
                                     hscrollbar_policy=Gtk.PolicyType.NEVER,
                                     css_classes=["moriko-scroll"])
         box.append(scroll)
@@ -983,7 +988,12 @@ class Panel:
         while (child := self.collection_box.get_first_child()) is not None:
             self.collection_box.remove(child)
         slots = vm.collection(entries, self.status, self.t)
+        rows: dict[str, int] = {}
+        cols: dict[str, int] = {}
         for form, name, seen in slots:
+            line = lines_mod.line_of(form) or ""
+            row = rows.setdefault(line, len(rows))           # una riga per linea
+            col = cols[line] = cols.get(line, -1) + 1
             slot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
                            css_classes=["moriko-slot"] + (["seen"] if seen else []))
             img = PixelImage(scale=2)
@@ -992,7 +1002,7 @@ class Panel:
             img.silhouette = not seen
             slot.append(img)
             slot.append(Gtk.Label(label=name))
-            self.collection_box.append(slot)
+            self.collection_box.attach(slot, col, row, 1, 1)
         self.collection_count.set_label(self.t("panel.collection_count",
                                                seen=sum(1 for *_, s in slots if s),
                                                total=len(slots)))

@@ -7,18 +7,19 @@ import math
 import random
 import secrets
 
+from . import lines as lines_mod
 from .clock import Clock
 from .config import FOODS, GAMES, PACES, SIDES, TREASURES, hhmm_minutes
 from .errors import MorikoError
-
-ADULT_FORMS = ("hotaruppi", "kinopon", "karepachi")
-from .state import CARE_NEEDS, MAX_EVENTS, MAX_FOUND, MAX_PET_CLICKS, NEEDS, State
+from .lines import GRADES, LINES
+from .state import (CARE_NEEDS, LIVING_PHASES, MAX_EVENTS, MAX_FOUND, MAX_PET_CLICKS, NEEDS,
+                    State)
 
 HOUR = 3600.0
 DAY = 86400.0
-NEXT_PHASE = {"egg": "mokko", "mokko": "mokkun", "mokkun": "adult", "adult": "mature",
+NEXT_PHASE = {"egg": "baby", "baby": "teen", "teen": "adult", "adult": "mature",
               "mature": "farewell_ready"}
-COUNTS_CARE = ("mokko", "mokkun")
+COUNTS_CARE = ("baby", "teen")
 
 
 def shift_times(s: State, d: float) -> None:
@@ -52,8 +53,8 @@ class Engine:
         t = self.cfg["time"]
         return {
             "egg": t["egg_minutes"] * 60,
-            "mokko": t["mokko_days"] * DAY,
-            "mokkun": t["mokkun_days"] * DAY,
+            "baby": t["baby_days"] * DAY,
+            "teen": t["teen_days"] * DAY,
             "adult": t["adult_days"] * DAY,
             "mature": t["mature_days"] * DAY,
         }.get(phase)
@@ -67,7 +68,7 @@ class Engine:
         return minute >= start or minute < end
 
     def is_dusk(self, ts: float) -> bool:
-        """Sera: dal crepuscolo all'ora del sonno (Hotaruppi si illumina)."""
+        """Sera: dal crepuscolo all'ora del sonno (gli spiriti con l'animazione glow brillano)."""
         lt = self.clock.local(ts)
         minute = lt.hour * 60 + lt.minute
         start, end = self._dusk, self._sleep_start
@@ -82,10 +83,16 @@ class Engine:
 
     # --- creazione ----------------------------------------------------------
 
-    def new_egg(self) -> State:
+    def new_egg(self, line: str | None = None) -> State:
+        """Un uovo nuovo. La linea (muschio, ruscello, roccia…) è estratta a caso tra quelle
+        di sprites.json, con il seme dello spiritello: la si scopre guardando l'uovo."""
         now = self.clock.now()
-        s = State(spirit_id=secrets.token_hex(8), rng_seed=secrets.token_hex(8), phase="egg",
-                  form="ghiandino", born_at=now, phase_started_at=now, last_tick=now)
+        seed = secrets.token_hex(8)
+        if line is None:
+            line = random.Random(f"{seed}:line").choice(list(LINES))
+        s = State(spirit_id=secrets.token_hex(8), rng_seed=seed, phase="egg",
+                  line=line, form=LINES[line].egg, born_at=now, phase_started_at=now,
+                  last_tick=now)
         self._event(s, "egg_laid", now)
         return s
 
@@ -294,19 +301,20 @@ class Engine:
         prev = s.phase
         s.phase = nxt
         s.phase_started_at = t
+        line = LINES[s.line]
         if prev == "egg":
-            s.form = "mokko"
+            s.form = line.baby
             s.needs = {"satiety": 80.0, "happiness": 80.0, "hygiene": 100.0, "energy": 100.0,
                        "health": 100.0}
-            s.weight = float(self._weight_base("mokko"))
+            s.weight = float(self._weight_base("baby"))
             s.asleep = self.is_night(t)
             self._event(s, "hatched", t)
             return
         old_form = s.form
-        if nxt == "mokkun":
-            s.form = "mokkun"
+        if nxt == "teen":
+            s.form = line.teen
         elif nxt == "adult":
-            s.form = self.adult_form(s.care_mistakes, self._rand(s))
+            s.form = line.adult[self.adult_grade(s.care_mistakes, self._rand(s))]
         if nxt == "farewell_ready":
             # Fine vita: smette di avere bisogni e aspetta il saluto, sereno.
             s.sick_since = None
@@ -323,21 +331,22 @@ class Engine:
 
     def care_level(self, mistakes: int) -> str:
         care = self.cfg["care"]
-        if mistakes <= care["hotaruppi_max"]:
+        if mistakes <= care["great_max"]:
             return "great"
-        if mistakes <= care["kinopon_max"]:
+        if mistakes <= care["good_max"]:
             return "good"
         return "poor"
 
-    def adult_form(self, mistakes: int, rng: random.Random) -> str:
-        """Estrazione a sorte, con probabilità che dipendono dalle cure (come un Tamagotchi)."""
+    def adult_grade(self, mistakes: int, rng: random.Random) -> str:
+        """Quale dei tre adulti della linea: estratto a sorte, con probabilità che dipendono
+        dalle cure (come un Tamagotchi). 'great', 'normal' o 'neglected'."""
         weights = self.cfg["evolution"][self.care_level(mistakes)]
-        forms = [f for f in ADULT_FORMS if weights.get(f, 0) > 0]
-        return rng.choices(forms, weights=[weights[f] for f in forms])[0]
+        grades = [g for g in GRADES if weights.get(g, 0) > 0]
+        return rng.choices(grades, weights=[weights[g] for g in grades])[0]
 
     def _weight_base(self, phase: str) -> float:
         return float(self.cfg["weight"].get(phase, self.cfg["weight"]["mature"])) \
-            if phase in ("mokko", "mokkun", "adult", "mature") else 0.0
+            if phase in LIVING_PHASES else 0.0
 
     # --- casualità con seme e eventi ------------------------------------------
 
@@ -654,7 +663,7 @@ class Engine:
     def alerts(self, s: State) -> list[str]:
         if s.phase == "farewell_ready":
             return ["goodbye"]
-        if s.phase not in ("mokko", "mokkun", "adult", "mature") or s.away_since is not None:
+        if s.phase not in LIVING_PHASES or s.away_since is not None:
             return []
         low = self.cfg["needs"]["low"]
         out = []
@@ -681,7 +690,7 @@ class Engine:
             end = s.phase_started_at + self.phase_duration("egg")
             return "wobble" if self.clock.now() >= end - wobble else "idle"
         mood = self.mood(s)
-        if s.form == "hotaruppi" and mood in ("happy", "calm", "bored") \
+        if lines_mod.has_anim(s.form, "glow") and mood in ("happy", "calm", "bored") \
                 and self.is_dusk(self.clock.now()):
             return "glow"
         return {"asleep": "sleep", "sick": "sick", "sad": "sad", "waiting": "wave",
@@ -700,6 +709,7 @@ class Engine:
             "spirit_id": s.spirit_id,
             "phase": s.phase,
             "form": s.form,
+            "line": s.line,
             "born_at": int(s.born_at),
             "age_seconds": int(max(0.0, end - s.born_at)),
             "phase_ends_at": int(s.phase_started_at + duration) if duration else None,

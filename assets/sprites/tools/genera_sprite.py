@@ -141,6 +141,56 @@ LEAF = dict(dark=(122, 66, 30), mid=(170, 98, 44), light=(206, 136, 62), hi=(232
 ACORN = dict(dark=(112, 70, 36), mid=(156, 102, 54), light=(196, 140, 78), hi=(226, 180, 116))
 ACAP = dict(dark=(66, 48, 30), mid=(96, 70, 44), light=(128, 96, 62), hi=(160, 124, 84))
 SICK = ((150, 160, 120), 0.45)
+WATER = dict(dark=(52, 100, 160), mid=(80, 142, 202), light=(132, 188, 234), hi=(204, 234, 252))
+AQUA = dict(dark=(40, 112, 112), mid=(66, 158, 146), light=(116, 198, 176), hi=(186, 234, 216))
+LILY = dict(dark=(54, 110, 50), mid=(80, 150, 70), light=(120, 186, 96), hi=(170, 214, 130))
+LOTUS = dict(dark=(186, 84, 126), mid=(224, 128, 168), light=(244, 174, 204), hi=(252, 220, 234))
+SPROUT = dict(dark=(120, 160, 90), mid=(160, 196, 120), light=(196, 222, 156), hi=(226, 240, 196))
+MUD = dict(dark=(74, 54, 38), mid=(104, 78, 56), light=(134, 104, 76), hi=(164, 134, 100))
+STONE = dict(dark=(92, 98, 110), mid=(128, 134, 146), light=(166, 172, 184), hi=(206, 210, 220))
+RSTONE = dict(dark=(78, 98, 118), mid=(110, 134, 156), light=(150, 174, 196), hi=(196, 214, 230))
+CRYST = dict(dark=(104, 76, 170), mid=(146, 116, 222), light=(188, 168, 246), hi=(236, 226, 255))
+RUST = dict(dark=(118, 58, 38), mid=(158, 88, 54), light=(194, 122, 78), hi=(220, 162, 118))
+
+GRUMPY = {"karepachi", "doromochi", "sabikko"}
+GLOWERS = {"hotaruppi": (240, 250, 150), "kirarin": (220, 200, 255)}
+
+def feet(cv, cx, base, col, wide=4):
+    for fx in (cx - wide, cx + wide - 1):
+        cv.put(fx, base, col); cv.put(fx + 1, base, col)
+
+def fill_ellipse(cv, ecx, ecy, rx, ry, pal, cut_below=None, tint=None, alpha=255):
+    for y in range(S):
+        for x in range(S):
+            dxn, dyn = (x + .5 - ecx) / rx, (y + .5 - ecy) / ry
+            if dxn * dxn + dyn * dyn <= 1 and (cut_below is None or y <= cut_below):
+                sh = -0.5 * dxn - 0.9 * dyn
+                c = pal["hi"] if sh > .7 else pal["light"] if sh > .25 else pal["mid"] if sh > -.3 else pal["dark"]
+                if tint: c = mix(c, tint[0], tint[1])
+                cv.put(x, y, c, alpha)
+
+def halo(cv, cx, cy, col, r=15, strength=120):
+    g = Canvas()
+    for y in range(S):
+        for x in range(S):
+            d = math.hypot(x + .5 - cx, y + .5 - cy)
+            if d < r and cv.get(x, y)[3] == 0:
+                a = int(strength * (1 - d / r) ** 1.3)
+                if a > 4: g.put(x, y, col, a)
+    g.im.alpha_composite(cv.im)
+    return g
+
+def face(cv, form, cx, ey, eye, mth, gap=3, brow=(90, 50, 24)):
+    """occhi, bocca e guance; le forme brontolone hanno gli occhi socchiusi di base."""
+    if form in GRUMPY and eye == "open":
+        for ex in (cx - gap - .5, cx + gap - .5):
+            ex = int(round(ex)); k = (28, 26, 24)
+            cv.put(ex, ey, k); cv.put(ex + 1, ey, k); cv.put(ex, ey + 1, k); cv.put(ex + 1, ey + 1, k)
+            cv.put(ex, ey - 1, brow); cv.put(ex + 1, ey - 1, brow); cv.put(ex + 1, ey, (255, 255, 255))
+        mouth(cv, cx, ey + 3, mth if mth != "smile" else "flat")
+        return
+    eyes(cv, cx + .5, ey, gap, eye); mouth(cv, cx, ey + 3, mth)
+    if eye not in ("swirl", "angry") and form not in GRUMPY: blush(cv, int(cx), ey + 2, gap)
 
 # ---------------------------------------------------------------- forme
 def draw_form(form, eye="open", mth="smile", sq=1.0, dy=0, dx=0, extras=(), glow=False, frame=0, arm=0):
@@ -280,9 +330,124 @@ def draw_form(form, eye="open", mth="smile", sq=1.0, dy=0, dx=0, extras=(), glow
         else:
             eyes(cv, cx + .5, ey, gap, e)
         mouth(cv, cx, ey + 3, mth if mth != "smile" else "flat")
+    # ---------------- linea del ruscello
+    elif form == "puru":            # cucciolo: goccia d'acqua
+        cy, rx, ry = body(cv, "leaf", WATER, cx, base, 7.5, 8, sq, tint, speckle=False)
+        top = base - 2 * ry
+        outline(cv, (30, 52, 92))
+        cv.put(cx - 4, base - 9, (255, 255, 255)); cv.put(cx - 4, base - 10, (255, 255, 255)); cv.put(cx - 3, base - 11, (230, 246, 255))
+        face(cv, form, cx, int(round(base - ry * 0.85)), eye, mth)
+    elif form == "pururin":         # giovane: goccia con cappellino di ninfea
+        feet(cv, cx, base, WATER["dark"])
+        cy, rx, ry = body(cv, "leaf", WATER, cx, base - 1, 9, 9.6, sq, tint, speckle=False)
+        top = base - 1 - 2 * ry
+        fill_ellipse(cv, cx + 1, top + 3 - arm, 6.5, 2.2, LILY, tint=tint)
+        cv.put(cx + 1, top + 2 - arm, LILY["dark"]); cv.put(cx + 2, top + 3 - arm, LILY["dark"])   # tacca della foglia
+        outline(cv, (30, 52, 92))
+        cv.put(cx - 5, base - 11, (255, 255, 255)); cv.put(cx - 5, base - 12, (255, 255, 255))
+        face(cv, form, cx, int(round(base - 1 - ry * 0.8)), eye, mth)
+    elif form == "kawappi":         # adulto, cura ottima: spirito ranocchio del ruscello
+        feet(cv, cx, base, AQUA["dark"], wide=6)
+        cy, rx, ry = body(cv, "stem", AQUA, cx, base - 1, 11.5, 8, sq, tint, speckle=False)
+        top = base - 1 - 2 * ry
+        for ox in (-5, 5):          # bozzi degli occhi
+            fill_ellipse(cv, cx + ox, top + 2, 3.4, 3, AQUA, tint=tint)
+        fill_ellipse(cv, cx, base - 4, 6.5, 3.2, dict(dark=(200, 230, 200), mid=(214, 240, 210), light=(228, 246, 222), hi=(240, 252, 236)), tint=tint)   # pancia
+        fill_ellipse(cv, cx + 6, top - 1 - arm, 5, 1.8, LILY, tint=tint)    # ninfea sulla testa
+        outline(cv)
+        cv.put(cx + 7, top - 3 - arm, (220, 240, 255)); cv.put(cx + 7, top - 4 - arm, (160, 210, 250))   # gocciolina
+        ey = int(round(top + 2))
+        face(cv, form, cx, ey, eye, mth, gap=5)
+    elif form == "hasupon":         # adulto, cura normale: spirito fiore di loto
+        feet(cv, cx, base, SPROUT["dark"])
+        cy, rx, ry = body(cv, "stem", SPROUT, cx, base - 1, 8, 7.5, sq, tint, speckle=False)
+        top = base - 1 - 2 * ry
+        outline(cv, (70, 40, 56))
+        # petali di loto separati, dal fondo al davanti, ognuno con il suo contorno
+        crown = Canvas()
+        for (ox, oy, prx, pry, tilt) in [(-7, 1, 3, 4.6, -1), (7, 1, 3, 4.6, 1), (-3.5, -1, 3, 5.4, -0.5), (3.5, -1, 3, 5.4, 0.5), (0, -2, 3.2, 6, 0)]:
+            p = Canvas()
+            pcx, pcy = cx + ox, top + oy - arm
+            for y in range(S):
+                for x in range(S):
+                    dyn = (y + .5 - pcy) / pry
+                    narrow = 1 - 0.75 * max(0.0, -dyn)          # petalo a punta verso l'alto
+                    dxn = (x + .5 - pcx - tilt * (pcy - y - .5) * 0.35) / (prx * max(narrow, 0.15))
+                    if dxn * dxn + dyn * dyn <= 1 and y <= top + 2:
+                        sh = -0.6 * dxn - 0.7 * dyn
+                        c = LOTUS["hi"] if sh > .6 else LOTUS["light"] if sh > .05 else LOTUS["mid"]
+                        if tint: c = mix(c, tint[0], tint[1])
+                        p.put(x, y, c)
+            outline(p, LOTUS["dark"])
+            crown.im.alpha_composite(p.im)
+        for x in range(int(cx) - 2, int(cx) + 3): crown.put(x, top + 1 - arm, (250, 222, 100))   # cuore giallo
+        crown.put(cx, top - arm, (255, 240, 160))
+        cv.im.alpha_composite(crown.im)
+        face(cv, form, cx, int(round(base - 1 - ry * 0.95)), eye, mth)
+    elif form == "doromochi":       # adulto, trascurato: fango brontolone
+        cy, rx, ry = body(cv, "moss", MUD, cx, base, 11.5, 7, sq, tint, seed=11)
+        top = base - 2 * ry
+        for (ox, oy) in [(-9, 1), (-8, 2), (7, 1), (8, 2), (8, 3), (-2, 1)]:     # colature
+            cv.put(cx + ox, base - 4 + oy, MUD["dark"])
+        for i, (ox, oy) in enumerate([(2, 0), (3, -1), (4, -2), (5, -3), (4, -3)]): cv.put(cx + ox, top + 1 + oy - arm * (i > 2), (96, 70, 40))   # rametto
+        outline(cv, (40, 28, 18))
+        cv.put(cx - 6, top + 3, MUD["hi"]); cv.put(cx - 5, top + 3, MUD["hi"])
+        face(cv, form, cx, int(round(base - ry * 1.0)), eye, mth, gap=4, brow=(60, 40, 26))
+    # ---------------- linea della roccia
+    elif form == "koro":            # cucciolo: sassolino
+        cy, rx, ry = body(cv, "stem", STONE, cx, base, 7.8, 6.2, sq, tint, seed=13)
+        top = base - 2 * ry
+        for (ox, oy) in [(-1, 0), (0, -1), (1, 0), (0, 0)]: cv.put(cx + ox - 3, top + 1 + oy, MOSS["light"])   # ciuffo di muschio
+        outline(cv)
+        face(cv, form, cx, int(round(base - ry * 1.0)), eye, mth)
+    elif form == "korokko":         # giovane: sasso con una scheggia di cristallo
+        feet(cv, cx, base, STONE["dark"])
+        cy, rx, ry = body(cv, "stem", STONE, cx, base - 1, 9.5, 7.8, sq, tint, seed=17)
+        top = base - 1 - 2 * ry
+        for row in range(5):        # scheggia di cristallo
+            for x in range(-(2 - row // 2), 3 - row // 2):
+                if abs(x) <= 2 - row // 2:
+                    cv.put(cx + 2 + x, top + 1 - row - arm, CRYST["light"] if x < 0 else CRYST["mid"])
+        cv.put(cx + 2, top - 4 - arm, CRYST["hi"])
+        outline(cv)
+        face(cv, form, cx, int(round(base - 1 - ry * 0.95)), eye, mth)
+    elif form == "kirarin":         # adulto, cura ottima: spirito di cristallo
+        feet(cv, cx, base, CRYST["dark"])
+        cy, rx, ry = body(cv, "stem", CRYST, cx, base - 1, 10, 8.5, sq, tint, speckle=False)
+        top = base - 1 - 2 * ry
+        for (ox, h, w) in [(-5, 5, 2), (0, 8, 2), (5, 5, 2)]:     # corona di cristalli
+            for row in range(h):
+                ww = max(0, w - row * w // h)
+                for x in range(-ww, ww + 1):
+                    cv.put(cx + ox + x, top + 2 - row - (arm if ox == 0 else 0), CRYST["hi"] if x < 0 else CRYST["light"])
+        for (x, y) in [(cx - 6, base - 9), (cx + 5, base - 6), (cx - 3, base - 4)]:   # sfaccettature
+            cv.put(x, y, CRYST["hi"]); cv.put(x + 1, y + 1, CRYST["dark"])
+        outline(cv, (44, 30, 80))
+        face(cv, form, cx, int(round(base - 1 - ry * 1.0)), eye, mth)
+        if glow: cv = halo(cv, cx, base - 9, GLOWERS["kirarin"])
+    elif form == "iwamaru":         # adulto, cura normale: masso tondo con muschio e fiorellino
+        feet(cv, cx, base, STONE["dark"], wide=5)
+        cy, rx, ry = body(cv, "stem", STONE, cx, base - 1, 11.5, 9.5, sq, tint, seed=19)
+        top = base - 1 - 2 * ry
+        fill_ellipse(cv, cx - 1, top + 2, 8, 3, MOSS, cut_below=int(top + 3), tint=tint)    # cappa di muschio
+        for (x, y, c) in [(0, -1, (250, 250, 250)), (-1, 0, (250, 250, 250)), (1, 0, (250, 250, 250)), (0, 1, (250, 250, 250)), (0, 0, (250, 210, 80))]:
+            cv.put(cx + 5 + x, top + y - arm, c)
+        outline(cv)
+        face(cv, form, cx, int(round(base - 1 - ry * 0.9)), eye, mth)
+    elif form == "sabikko":         # adulto, trascurato: sasso arrugginito brontolone
+        feet(cv, cx, base, RUST["dark"])
+        cy, rx, ry = body(cv, "moss", RUST, cx, base - 1, 10, 8.5, sq, tint, seed=23)
+        top = base - 1 - 2 * ry
+        crk = (80, 40, 26)
+        for (x, y) in [(-6, 4), (-5, 5), (-5, 6), (-4, 7), (5, 3), (6, 4), (5, 5)]: cv.put(cx + x, top + y, crk)   # crepe
+        for i, (ox, oy) in enumerate([(-2, 0), (-3, -1), (-3, -2), (-4, -3)]): cv.put(cx + ox, top + oy - arm * (i > 1), (90, 60, 36))  # stecchino secco
+        outline(cv, (48, 24, 16))
+        face(cv, form, cx, int(round(base - 1 - ry * 0.95)), eye, mth, brow=(80, 40, 26))
     # effetti
     if "tear" in extras: tear(cv, 10 + dx, 17 + dy)
-    body_pal = {"mokko": MOSS, "mokkun": MOSS, "hotaruppi": TEAL, "kinopon": STEM, "karepachi": LEAF}.get(form, MOSS)
+    body_pal = {"mokko": MOSS, "mokkun": MOSS, "hotaruppi": TEAL, "kinopon": STEM, "karepachi": LEAF,
+                "puru": WATER, "pururin": WATER, "kawappi": AQUA, "hasupon": SPROUT, "doromochi": MUD,
+                "koro": STONE, "korokko": STONE, "kirarin": CRYST, "iwamaru": STONE, "sabikko": RUST}.get(form, MOSS)
     for ex in extras:
         if ex.startswith("paw"):          # zampetta che gratta la testa: paw0 / paw1
             k = int(ex[3:])
@@ -498,8 +663,8 @@ def anims_for(form):
                                              draw_form(form, "look_r", "smile", 1.06, dy=-2, arm=1), draw_form(form, "look_r", "smile", 0.98, dy=-1)])
     A["eat"] = dict(fps=6, loop=True, frames=[draw_form(form, "open", "open", 1.02), draw_form(form, "happy", "chew", 0.95),
                                             draw_form(form, "open", "open", 1.02), draw_form(form, "happy", "chew", 0.95)])
-    A["sleep"] = dict(fps=2, loop=True, frames=[draw_form(form, "closed", "flat", 0.94, glow=(form == "hotaruppi")),
-                                              draw_form(form, "closed", "flat", 0.98, glow=(form == "hotaruppi"))])
+    A["sleep"] = dict(fps=2, loop=True, frames=[draw_form(form, "closed", "flat", 0.94, glow=(form in GLOWERS)),
+                                              draw_form(form, "closed", "flat", 0.98, glow=(form in GLOWERS))])
     A["happy"] = dict(fps=8, loop=True, frames=[draw_form(form, "happy", "big", 0.9), draw_form(form, "happy", "big", 1.08, dy=-3, arm=1),
                                               draw_form(form, "happy", "big", 1.05, dy=-5, arm=1), draw_form(form, "happy", "big", 1.0, dy=-2)])
     A["sad"] = dict(fps=2, loop=True, frames=[draw_form(form, "sad", "frown", 0.96, extras=("tear",)), draw_form(form, "sad", "frown", 0.98)])
@@ -512,7 +677,7 @@ def anims_for(form):
     A["look"] = dict(fps=1, loop=False, frames=[draw_form(form, "look_l", "flat"), draw_form(form, "open", "flat"), draw_form(form, "look_r", "flat")])
     # gesti da fermo (seconda serie)
     def e(s):   # Karepachi tiene sempre gli occhi socchiusi brontoloni
-        return "open" if form == "karepachi" and s in ("happy", "look_l", "look_r") else s
+        return "open" if form in GRUMPY and s in ("happy", "look_l", "look_r") else s
     A["yawn"] = dict(fps=4, loop=False, frames=[draw_form(form, "open", "smile", 1.0), draw_form(form, "closed", "yawn", 1.04),
                                               draw_form(form, "closed", "yawn", 1.07, extras=("tear",)), draw_form(form, "blink", "smile", 1.0)])
     A["stretch"] = dict(fps=4, loop=False, frames=[draw_form(form, "open", "smile", 1.0), draw_form(form, "closed", "smile", 1.1, arm=1),
@@ -525,15 +690,43 @@ def anims_for(form):
                                                 draw_form(form, e("look_l"), "flat", 1.0, extras=("paw0",)), draw_form(form, e("look_l"), "wavy", 0.98, extras=("paw1", "question"))])
     A["dance"] = dict(fps=6, loop=True, frames=[draw_form(form, e("happy"), "smile", 0.95, dx=-2, arm=1, extras=("note0",)), draw_form(form, e("happy"), "big", 1.05, dy=-1),
                                               draw_form(form, e("happy"), "smile", 0.95, dx=2, arm=1, extras=("note1",)), draw_form(form, e("happy"), "big", 1.05, dy=-1)])
-    if form == "hotaruppi":
+    if form in GLOWERS:
         A["glow"] = dict(fps=3, loop=True, frames=[draw_form(form, "open", "smile", 1.0, glow=True), draw_form(form, "open", "smile", 0.97, glow=True)])
     return A
 
-def egg_anims():
+def draw_egg2(kind, rock=0, crack=0, pop=0):
+    """uova delle nuove linee: 'river' (sasso di fiume) e 'geode' (geode grezzo)."""
+    cv = Canvas(); cx, base = 16, GROUND
+    pal = RSTONE if kind == "river" else STONE
+    if pop:
+        for (ox, oy) in [(-7, 0), (-6, 0), (-6, -1), (-5, -1), (5, 0), (6, 0), (6, -1), (7, 0)]: cv.put(cx + ox, base + oy, pal["mid"])
+        if kind == "geode":
+            for (ox, oy) in [(-6, -2), (6, -2)]: cv.put(cx + ox, base + oy, CRYST["light"])
+        outline(cv); return cv.im
+    body(cv, "stem", pal, cx + rock, base, 8, 10, 1.0, speckle=(kind == "geode"), seed=29)
+    if kind == "river":   # fasce chiare come sassi levigati dall'acqua
+        for y in (base - 13, base - 7):
+            for x in range(cx + rock - 7, cx + rock + 8):
+                if cv.get(x, y)[3]: cv.put(x, y, (214, 228, 240))
+    else:                 # bozzi del geode
+        for (ox, oy) in [(-4, -15), (3, -12), (-5, -6), (4, -4), (0, -9)]:
+            cv.put(cx + rock + ox, base + oy, STONE["dark"]); cv.put(cx + rock + ox + 1, base + oy, STONE["hi"])
+    outline(cv)
+    crk = (40, 40, 50)
+    light = (170, 220, 255) if kind == "river" else CRYST["hi"]
+    paths = [[(0, -6), (1, -5), (0, -4), (1, -3)], [(-3, -5), (-2, -4), (-3, -3), (-2, -2), (-1, -2)], [(3, -4), (2, -3), (3, -2), (4, -1)], [(-1, -1), (0, 0), (1, -1), (2, 0)]]
+    for i in range(min(crack, len(paths))):
+        for (ox, oy) in paths[i]: cv.put(cx + rock + ox, base - 6 + oy, crk)
+    if crack >= 4:
+        for (ox, oy) in [(0, -5), (-2, -3), (3, -3)]: cv.put(cx + rock + ox, base - 6 + oy, light)
+    return cv.im
+
+def egg_anims(kind="acorn"):
+    d = draw_egg if kind == "acorn" else (lambda *a, **k: draw_egg2(kind, *a, **k))
     return {
-        "idle": dict(fps=2, loop=True, frames=[draw_egg(0), draw_egg(0)]),
-        "wobble": dict(fps=6, loop=True, frames=[draw_egg(0), draw_egg(-1), draw_egg(0), draw_egg(1)]),
-        "hatch": dict(fps=4, loop=False, frames=[draw_egg(0, 1), draw_egg(-1, 2), draw_egg(1, 3), draw_egg(0, 4), draw_egg(0, 4), draw_egg(pop=1)]),
+        "idle": dict(fps=2, loop=True, frames=[d(0), d(0)]),
+        "wobble": dict(fps=6, loop=True, frames=[d(0), d(-1), d(0), d(1)]),
+        "hatch": dict(fps=4, loop=False, frames=[d(0, 1), d(-1, 2), d(1, 3), d(0, 4), d(0, 4), d(pop=1)]),
     }
 
 DESC = {
@@ -543,6 +736,24 @@ DESC = {
     "hotaruppi": "Adulto, cura ottima: spirito lucciola; 'glow' e 'sleep' hanno l'alone per la notte",
     "kinopon": "Adulto, cura normale: spirito fungo",
     "karepachi": "Adulto, trascurato: foglia secca brontolona (occhi socchiusi di base)",
+    "gocciolo": "Uovo della linea del ruscello: sasso di fiume levigato",
+    "puru": "Cucciolo: goccia d'acqua",
+    "pururin": "Giovane: goccia con un cappellino di ninfea",
+    "kawappi": "Adulto, cura ottima: spirito ranocchio del ruscello con la ninfea in testa",
+    "hasupon": "Adulto, cura normale: spirito fiore di loto",
+    "doromochi": "Adulto, trascurato: fango brontolone con un rametto",
+    "geodino": "Uovo della linea della roccia: geode grezzo, dalle crepe esce luce viola",
+    "koro": "Cucciolo: sassolino con un ciuffo di muschio",
+    "korokko": "Giovane: sasso con una scheggia di cristallo",
+    "kirarin": "Adulto, cura ottima: spirito di cristallo; 'glow' e 'sleep' brillano di notte",
+    "iwamaru": "Adulto, cura normale: masso tondo con muschio e fiorellino",
+    "sabikko": "Adulto, trascurato: sasso arrugginito e crepato, brontolone",
+}
+
+LINES = {
+    "muschio": {"egg": "ghiandino", "baby": "mokko", "teen": "mokkun", "adult": {"great": "hotaruppi", "normal": "kinopon", "neglected": "karepachi"}},
+    "ruscello": {"egg": "gocciolo", "baby": "puru", "teen": "pururin", "adult": {"great": "kawappi", "normal": "hasupon", "neglected": "doromochi"}},
+    "roccia": {"egg": "geodino", "baby": "koro", "teen": "korokko", "adult": {"great": "kirarin", "normal": "iwamaru", "neglected": "sabikko"}},
 }
 
 def sheet(frames):
@@ -557,8 +768,10 @@ def build(out):
             "facing": "right",
             "notes": "Fogli orizzontali, un fotogramma accanto all'altro. Ancora = punto dei piedi a terra. I personaggi guardano a destra: per andare a sinistra si specchia in orizzontale. Pixel art: scalare solo per interi (2x, 3x) con filtro 'nearest'.",
             "characters": {}, "objects": {}, "icons": {}}
-    chars = {"ghiandino": egg_anims()}
-    for f in ("mokko", "mokkun", "hotaruppi", "kinopon", "karepachi"): chars[f] = anims_for(f)
+    chars = {"ghiandino": egg_anims(), "gocciolo": egg_anims("river"), "geodino": egg_anims("geode")}
+    for line in LINES.values():
+        for f in [line["baby"], line["teen"]] + list(line["adult"].values()): chars[f] = anims_for(f)
+    meta["lines"] = LINES
     for name, anims in chars.items():
         os.makedirs(f"{out}/characters/{name}", exist_ok=True)
         entry = {"description": DESC[name], "animations": {}}

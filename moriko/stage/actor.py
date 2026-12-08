@@ -10,6 +10,8 @@ import math
 import random
 from dataclasses import dataclass, field
 
+from .. import lines as lines_mod
+from ..state import LIVING_PHASES
 from .sprites import SpriteSet
 
 HEADROOM = 16          # pixel dello sprite sopra la testa per zzz e cuori
@@ -59,7 +61,9 @@ ACORN_CHANCE = 0.25
 EVOLVE_SPIN = 2.4      # cerimonia dell'evoluzione: la vecchia forma gira sempre più veloce,
 EVOLVE_FLASH = 0.5     # un lampo di luce copre il cambio,
 EVOLVE_SHOW = 2.6      # la nuova forma appare felice tra i cuoricini
-EVOLVE_FORMS = ("mokko", "mokkun", "hotaruppi", "kinopon", "karepachi")
+EVOLVE_FORMS = tuple(f for f in lines_mod.FORMS if f not in lines_mod.EGG_FORMS)
+BABY = lines_mod.LINES[lines_mod.DEFAULT_LINE].baby      # se lo stato non dice la forma
+EGG = lines_mod.LINES[lines_mod.DEFAULT_LINE].egg
 DANCE_HEART = (3.0, 1.0)   # con la musica: un cuoricino ogni 3 s, per 1 s
 BAND = 44              # altezza della fascia in cui il mouse lo guida durante la raccolta
 
@@ -335,7 +339,7 @@ class Actor:
             self.hidden_after = now  # era già andato: niente da mostrare
         if status.get("phase") not in ("gone", "none"):
             self.hidden_after = None
-        if status.get("phase") not in ("mokko", "mokkun", "adult", "mature") \
+        if status.get("phase") not in LIVING_PHASES \
                 or status.get("asleep") or status.get("sick"):
             self.cancel_shower()
             self.cancel_guess()
@@ -344,10 +348,12 @@ class Actor:
     def _react(self, event: dict, now: float, prev: dict | None) -> None:
         kind = event["type"]
         if kind == "hatched":
-            hatch = self.sprites.anim("ghiandino", "hatch")
-            self.override = _Override("hatch", now + hatch.duration, form="ghiandino")
+            line = lines_mod.LINES.get((self.status or {}).get("line") or "")
+            egg = line.egg if line else EGG                 # il guscio della sua linea
+            hatch = self.sprites.anim(egg, "hatch")
+            self.override = _Override("hatch", now + hatch.duration, form=egg)
         elif kind == "left":
-            form = (prev or self.status or {}).get("form") or "mokko"
+            form = (prev or self.status or {}).get("form") or BABY
             anim = "wave" if event.get("detail") == "farewell" else "sad"
             self.override = _Override(anim, now + FAREWELL_SECONDS, form=form)
             self.hidden_after = now + FAREWELL_SECONDS
@@ -399,7 +405,7 @@ class Actor:
             g.looked, g.phase, g.until = looked, "look", now + GUESS_LOOK
         elif kind in REACTIONS:
             anim, seconds, overlay = REACTIONS[kind]
-            form = (self.status or {}).get("form") or "mokko"
+            form = (self.status or {}).get("form") or BABY
             if not self.sprites.has(form, anim):
                 anim = ANIM_FALLBACK.get(anim, "idle")
             self.override = _Override(anim, now + seconds)
@@ -751,7 +757,7 @@ class Actor:
 
     def can_wander(self) -> bool:
         st = self.status or {}
-        return (st.get("phase") in ("mokko", "mokkun", "adult", "mature")
+        return (st.get("phase") in LIVING_PHASES
                 and self.base_anim() in WANDER_ANIMS and self.override is None
                 and self.shower is None and self.guess is None and not self.tall
                 and self.evolution is None)
@@ -813,7 +819,7 @@ class Actor:
         """Quanto è probabile ogni gesto, secondo come sta e chi è."""
         st = self.status or {}
         needs = st.get("needs") or {}
-        form = st.get("form") or "mokko"
+        form = st.get("form") or BABY
         w = {"look": 3.0, "wave": 1.5, "turn": 2.0, "hop": 0.0, "doze": 0.0, "huff": 0.0,
              "stretch": 1.0, "sit": 1.5, "yawn": 0.0, "sneeze": 0.0, "scratch": 0.0}
         if needs.get("happiness", 0) >= 60:
@@ -826,7 +832,7 @@ class Actor:
             w["yawn"] = 2.0
         if needs.get("hygiene", 100) < 40:
             w["sneeze"] = 1.5
-        if form == "karepachi":            # brontolone: sbuffa e saluta poco
+        if lines_mod.grade_of(form) == "neglected":   # brontolone: sbuffa e saluta poco
             w["huff"], w["wave"] = 1.5, 0.5
         elif needs.get("hygiene", 100) < 30:
             w["huff"] = 1.0
@@ -886,15 +892,15 @@ class Actor:
                 return e.new, "happy"
             return e.old, "idle"
         if self.override is not None:
-            form = self.override.form or st.get("form") or "mokko"
+            form = self.override.form or st.get("form") or BABY
             return form, self.override.anim
         g = self.guess
         if g is not None:
-            form = st.get("form") or "mokko"
+            form = st.get("form") or BABY
             if g.phase == "react":
                 return form, "happy" if g.win else "sad"
             return form, "look"
-        form = st.get("form") or "ghiandino"
+        form = st.get("form") or EGG
         if self.tall:                       # durante i giochi: corre o aspetta contento
             anim = "walk" if self.walking else "idle"
             return form, anim

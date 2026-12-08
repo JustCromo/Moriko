@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from moriko import storage
+from moriko.lines import LINES
 from moriko.errors import MorikoError
 
 from .helpers import DiskCase
@@ -22,8 +23,8 @@ class SaveLoad(DiskCase):
         for f in ("state.json", "state.json.bak"):
             self.assertEqual(stat.S_IMODE(os.stat(self.data / f).st_mode), 0o600)
         raw = json.loads((self.data / "state.json").read_text())
-        self.assertEqual(raw["phase"], "mokko")
-        self.assertEqual(self.app.status()["phase"], "mokko")
+        self.assertEqual(raw["phase"], "baby")
+        self.assertEqual(self.app.status()["phase"], "baby")
 
     def test_loose_dir_permissions_are_tightened(self):
         self.app.egg()
@@ -99,7 +100,7 @@ class Tampering(DiskCase):
                 self.setUp()
                 self._tamper(mutate)
                 st = self.app.status()
-                self.assertEqual(st["phase"], "mokko", label)
+                self.assertEqual(st["phase"], "baby", label)
                 self.assertIn("recovered_backup", st["notices"])
                 self.assertEqual(len(self._corrupt_files()), 1)
 
@@ -248,7 +249,7 @@ class Album(DiskCase):
             self.app.status()
         entries, _ = self.app.album()
         self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0]["form"], "mokko")
+        self.assertIn(entries[0]["form"], [line.baby for line in LINES.values()])
         self.assertNotIn("name", entries[0])
         self.assertIn(entries[0]["reason"], ("neglect", "illness"))
 

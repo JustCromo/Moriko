@@ -16,7 +16,7 @@
 ## 🌱 Cos'è Moriko?
 
 Moriko è un piccolo **animaletto virtuale** per Linux, sulla scia di quelli tascabili degli
-anni Novanta. Nasce da una ghianda, passeggia in fondo allo schermo mentre lavori e ha
+anni Novanta. Nasce da un uovo del bosco, passeggia in fondo allo schermo mentre lavori e ha
 bisogno di te: ha fame, sonno, si sporca, vuole giocare e a volte si ammala. Se te ne
 prendi cura bene, diventa uno spirito adulto felice.
 
@@ -32,24 +32,19 @@ prendi cura bene, diventa uno spirito adulto felice.
 
 ## 🍃 Gli spiritelli
 
-Ogni Moriko comincia come uovo e cresce in pochi giorni. Cosa diventa dipende da come te ne
-prendi cura, con un pizzico di fortuna.
+Ogni Moriko nasce da un uovo misterioso di una delle tre famiglie del bosco, scelta dal caso: una ghianda 🌿, un sasso di fiume 💧 o un geode 🪨. Cresce in pochi giorni, e quale adulto diventa dipende da come te ne prendi cura, con un pizzico di fortuna.
 
 <table align="center">
-  <tr>
-    <td align="center"><img src="docs/images/forms/ghiandino.png" width="96"><br><b>Ghiandino</b><br><sub>l'uovo: una ghianda muschiata.<br>Si schiude dopo 10 minuti.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokko.png" width="96"><br><b>Mokko</b><br><sub>il cucciolo: una pallina<br>di muschio.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokkun.png" width="96"><br><b>Mokkun</b><br><sub>il ragazzino: due foglioline<br>e i piedini.</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/forms/hotaruppi.png" width="96"><br><b>Hotaruppi</b><br><sub>uno spirito lucciola che brilla di notte.<br>Per chi lo cura benissimo.</sub></td>
-    <td align="center"><img src="docs/images/forms/kinopon.png" width="96"><br><b>Kinopon</b><br><sub>un allegro spirito fungo.<br>Per cure buone e normali.</sub></td>
-    <td align="center"><img src="docs/images/forms/karepachi.png" width="96"><br><b>Karepachi</b><br><sub>una foglia secca brontolona.<br>Se si è sentito un po' dimenticato.</sub></td>
-  </tr>
+  <tr><th></th><th><sub>Uovo</sub></th><th><sub>Cucciolo</sub></th><th><sub>Ragazzino</sub></th><th><sub>Cure splendide</sub></th><th><sub>Cure normali</sub></th><th><sub>Un po' dimenticato</sub></th></tr>
+  <tr><td align="center"><b>🌿 Muschio</b></td><td align="center"><img src="docs/images/forms/ghiandino.png" width="72" alt="Ghiandino"><br><sub><b>Ghiandino</b></sub></td><td align="center"><img src="docs/images/forms/mokko.png" width="72" alt="Mokko"><br><sub><b>Mokko</b></sub></td><td align="center"><img src="docs/images/forms/mokkun.png" width="72" alt="Mokkun"><br><sub><b>Mokkun</b></sub></td><td align="center"><img src="docs/images/forms/hotaruppi.png" width="72" alt="Hotaruppi"><br><sub><b>Hotaruppi</b></sub></td><td align="center"><img src="docs/images/forms/kinopon.png" width="72" alt="Kinopon"><br><sub><b>Kinopon</b></sub></td><td align="center"><img src="docs/images/forms/karepachi.png" width="72" alt="Karepachi"><br><sub><b>Karepachi</b></sub></td></tr>
+  <tr><td align="center"><b>💧 Ruscello</b></td><td align="center"><img src="docs/images/forms/gocciolo.png" width="72" alt="Gocciolo"><br><sub><b>Gocciolo</b></sub></td><td align="center"><img src="docs/images/forms/puru.png" width="72" alt="Puru"><br><sub><b>Puru</b></sub></td><td align="center"><img src="docs/images/forms/pururin.png" width="72" alt="Pururin"><br><sub><b>Pururin</b></sub></td><td align="center"><img src="docs/images/forms/kawappi.png" width="72" alt="Kawappi"><br><sub><b>Kawappi</b></sub></td><td align="center"><img src="docs/images/forms/hasupon.png" width="72" alt="Hasupon"><br><sub><b>Hasupon</b></sub></td><td align="center"><img src="docs/images/forms/doromochi.png" width="72" alt="Doromochi"><br><sub><b>Doromochi</b></sub></td></tr>
+  <tr><td align="center"><b>🪨 Roccia</b></td><td align="center"><img src="docs/images/forms/geodino.png" width="72" alt="Geodino"><br><sub><b>Geodino</b></sub></td><td align="center"><img src="docs/images/forms/koro.png" width="72" alt="Koro"><br><sub><b>Koro</b></sub></td><td align="center"><img src="docs/images/forms/korokko.png" width="72" alt="Korokko"><br><sub><b>Korokko</b></sub></td><td align="center"><img src="docs/images/forms/kirarin.png" width="72" alt="Kirarin"><br><sub><b>Kirarin</b></sub></td><td align="center"><img src="docs/images/forms/iwamaru.png" width="72" alt="Iwamaru"><br><sub><b>Iwamaru</b></sub></td><td align="center"><img src="docs/images/forms/sabikko.png" width="72" alt="Sabikko"><br><sub><b>Sabikko</b></sub></td></tr>
 </table>
 
+Hotaruppi e Kirarin brillano la sera; Karepachi, Doromochi e Sabikko sono un po' brontoloni.
+
 Alla fine della sua vita ti saluta ed entra nel tuo **album**. Poi ti aspetta un uovo nuovo.
-Riesci a crescere tutti e tre gli adulti?
+Riesci a completare la collezione di tutti e 15 gli spiritelli?
 
 <p align="center"><img src="docs/images/app/album.png" width="70%" alt="L'album degli spiritelli"></p>
 

@@ -16,7 +16,7 @@
 ## 🌱 ¿Qué es Moriko?
 
 Moriko es una pequeña **mascota virtual** para Linux, al estilo de las mascotas de bolsillo
-de los noventa. Nace de una bellota, pasea por la parte de abajo de tu pantalla mientras
+de los noventa. Nace de un huevo del bosque, pasea por la parte de abajo de tu pantalla mientras
 trabajas y te necesita: tiene hambre, sueño, se ensucia, quiere jugar y a veces se pone
 malito. Si lo cuidas bien, se convierte en un espíritu adulto feliz.
 
@@ -32,24 +32,19 @@ malito. Si lo cuidas bien, se convierte en un espíritu adulto feliz.
 
 ## 🍃 Conoce a los espíritus
 
-Cada Moriko empieza como un huevo y crece en pocos días. En qué se convierte depende de cómo
-lo cuides, con una pizca de suerte.
+Cada Moriko nace de un huevo misterioso de una de las tres familias del bosque, elegida al azar: una bellota 🌿, una piedra de río 💧 o una geoda 🪨. Crece en pocos días, y en qué adulto se convierte depende de cómo lo cuides, con una pizca de suerte.
 
 <table align="center">
-  <tr>
-    <td align="center"><img src="docs/images/forms/ghiandino.png" width="96"><br><b>Ghiandino</b><br><sub>el huevo: una bellota con musgo.<br>Eclosiona a los 10 minutos.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokko.png" width="96"><br><b>Mokko</b><br><sub>el bebé: una bolita<br>de musgo.</sub></td>
-    <td align="center"><img src="docs/images/forms/mokkun.png" width="96"><br><b>Mokkun</b><br><sub>el joven: dos hojitas<br>y piececitos.</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/forms/hotaruppi.png" width="96"><br><b>Hotaruppi</b><br><sub>un espíritu luciérnaga que brilla de noche.<br>Para los mejores cuidadores.</sub></td>
-    <td align="center"><img src="docs/images/forms/kinopon.png" width="96"><br><b>Kinopon</b><br><sub>un alegre espíritu seta.<br>Para un cuidado bueno y normal.</sub></td>
-    <td align="center"><img src="docs/images/forms/karepachi.png" width="96"><br><b>Karepachi</b><br><sub>una hoja seca gruñona.<br>Cuando se sintió un poco olvidado.</sub></td>
-  </tr>
+  <tr><th></th><th><sub>Huevo</sub></th><th><sub>Bebé</sub></th><th><sub>Joven</sub></th><th><sub>Cuidado excelente</sub></th><th><sub>Cuidado normal</sub></th><th><sub>Algo olvidado</sub></th></tr>
+  <tr><td align="center"><b>🌿 Musgo</b></td><td align="center"><img src="docs/images/forms/ghiandino.png" width="72" alt="Ghiandino"><br><sub><b>Ghiandino</b></sub></td><td align="center"><img src="docs/images/forms/mokko.png" width="72" alt="Mokko"><br><sub><b>Mokko</b></sub></td><td align="center"><img src="docs/images/forms/mokkun.png" width="72" alt="Mokkun"><br><sub><b>Mokkun</b></sub></td><td align="center"><img src="docs/images/forms/hotaruppi.png" width="72" alt="Hotaruppi"><br><sub><b>Hotaruppi</b></sub></td><td align="center"><img src="docs/images/forms/kinopon.png" width="72" alt="Kinopon"><br><sub><b>Kinopon</b></sub></td><td align="center"><img src="docs/images/forms/karepachi.png" width="72" alt="Karepachi"><br><sub><b>Karepachi</b></sub></td></tr>
+  <tr><td align="center"><b>💧 Arroyo</b></td><td align="center"><img src="docs/images/forms/gocciolo.png" width="72" alt="Gocciolo"><br><sub><b>Gocciolo</b></sub></td><td align="center"><img src="docs/images/forms/puru.png" width="72" alt="Puru"><br><sub><b>Puru</b></sub></td><td align="center"><img src="docs/images/forms/pururin.png" width="72" alt="Pururin"><br><sub><b>Pururin</b></sub></td><td align="center"><img src="docs/images/forms/kawappi.png" width="72" alt="Kawappi"><br><sub><b>Kawappi</b></sub></td><td align="center"><img src="docs/images/forms/hasupon.png" width="72" alt="Hasupon"><br><sub><b>Hasupon</b></sub></td><td align="center"><img src="docs/images/forms/doromochi.png" width="72" alt="Doromochi"><br><sub><b>Doromochi</b></sub></td></tr>
+  <tr><td align="center"><b>🪨 Roca</b></td><td align="center"><img src="docs/images/forms/geodino.png" width="72" alt="Geodino"><br><sub><b>Geodino</b></sub></td><td align="center"><img src="docs/images/forms/koro.png" width="72" alt="Koro"><br><sub><b>Koro</b></sub></td><td align="center"><img src="docs/images/forms/korokko.png" width="72" alt="Korokko"><br><sub><b>Korokko</b></sub></td><td align="center"><img src="docs/images/forms/kirarin.png" width="72" alt="Kirarin"><br><sub><b>Kirarin</b></sub></td><td align="center"><img src="docs/images/forms/iwamaru.png" width="72" alt="Iwamaru"><br><sub><b>Iwamaru</b></sub></td><td align="center"><img src="docs/images/forms/sabikko.png" width="72" alt="Sabikko"><br><sub><b>Sabikko</b></sub></td></tr>
 </table>
 
+Hotaruppi y Kirarin brillan al atardecer; Karepachi, Doromochi y Sabikko son un poco gruñones.
+
 Al final de su vida se despide y entra en tu **álbum**. Luego te espera un huevo nuevo.
-¿Conseguirás criar a los tres adultos?
+¿Conseguirás completar la colección de los 15 espíritus?
 
 <p align="center"><img src="docs/images/app/album.png" width="70%" alt="El álbum de los espíritus"></p>
 

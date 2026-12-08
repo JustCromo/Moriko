@@ -14,6 +14,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
+from .. import lines as lines_mod
 from ..config import FOODS
 from ..state import NEEDS
 
@@ -85,8 +86,8 @@ class View:
 
 
 NEWS_SECONDS = 15 * 60
-COLLECTION = ("mokko", "mokkun", "hotaruppi", "kinopon", "karepachi")
-_LINEAGE = {"ghiandino": (), "mokko": ("mokko",), "mokkun": ("mokko", "mokkun")}
+# Tutte le forme da collezionare (uova escluse), linea per linea, come in sprites.json.
+COLLECTION = tuple(f for f in lines_mod.FORMS if f not in lines_mod.EGG_FORMS)
 
 
 def news(status: dict, t, now: float) -> tuple[int, str]:
@@ -102,14 +103,14 @@ def news(status: dict, t, now: float) -> tuple[int, str]:
 
 
 def seen_forms(entries: list[dict], status: dict | None = None) -> set[str]:
-    """Forme già viste: ogni spiritello passa da Mokko e Mokkun prima di diventare adulto."""
+    """Forme già viste: ogni spiritello passa dal cucciolo e dal giovane della sua linea
+    prima di diventare adulto."""
     forms = [e.get("form") for e in entries]
     if status and status.get("form"):
         forms.append(status["form"])
     seen: set[str] = set()
     for f in forms:
-        seen.update(_LINEAGE.get(f, ("mokko", "mokkun", f)) if f in COLLECTION or f in _LINEAGE
-                    else ())
+        seen.update(lines_mod.lineage(f) if isinstance(f, str) else ())
     return seen & set(COLLECTION)
 
 
@@ -169,7 +170,7 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
     egg = Action("egg", t("action.egg"), "egg", ("egg",), highlight=True)
 
     if phase == "none":
-        return View("none", t("app.name"), t("panel.empty"), form="ghiandino",
+        return View("none", t("app.name"), t("panel.empty"), form=lines_mod.EGG_FORMS[0],
                     message=t("panel.empty_hint"), actions=(egg,), sky=sky(cfg, now),
                     bubble=t("bubble.none"), bubble_icon="egg")
 

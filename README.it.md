@@ -70,6 +70,8 @@ Riesci a crescere tutti e tre gli adulti?
   </tr>
 </table>
 
+**E poi:** 🌱 un orticello da annaffiare insieme finché fiorisce · 💎 tesoretti che trova passeggiando (sassolini, piume, quadrifogli…) per la tua collezione · 🌙 la storia della buonanotte ogni sera · 🍓 un cibo preferito segreto da scoprire.
+
 **Come si gioca:** Moriko passeggia sopra la dock. **Cliccalo** per una coccola, **tasto
 destro** per aprire l'app. L'app mostra i suoi bisogni (sazietà, felicità, igiene,
 energia, salute) e ha pulsanti grandi per tutto il resto. Quando qualcosa non va, una
@@ -129,9 +131,12 @@ Premi il pulsante **⚙** nell'app.
 
 - **Lingua** e **ritmo** (rilassato, normale o impegnativo: quanto in fretta gli vengono fame e noia)
 - **Tema dell'app**: segue l'ora, sempre chiaro o sempre scuro
+- **Colore**: rosa, menta o lavanda
 - **Sul desktop**: grandezza, passo, sotto o sopra le finestre, su quale schermo
 - **Sonno**: ora della nanna, sveglia, durata del pisolino
 - **Notifiche** e ore di silenzio, **reazioni** a musica e schermo intero, **avvio all'accesso**
+- 🧳 **Vacanza**: parti? Affidalo alla baby-sitter del bosco: il suo tempo si ferma finché non torni
+- 💾 **Copia di sicurezza**: salva spiritello e album in un file e ripristinali, anche su un altro computer
 
 Tutto si salva anche in un semplice file di testo, `~/.config/moriko/config.toml`.
 
@@ -150,6 +155,8 @@ moriko pet                        una coccola
 moriko play ball|catch|guess      giochi (sul desktop)
 moriko nap                        un pisolino
 moriko light on|off               la luce di notte
+moriko vacation on|off            la baby-sitter del bosco (il tempo si ferma)
+moriko backup FILE / restore FILE salva o ripristina lo spiritello
 moriko album                      gli spiritelli che hai cresciuto
 moriko view --json                tutto quello che serve a un widget per disegnarlo
 ```

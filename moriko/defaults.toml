@@ -7,6 +7,7 @@ pace = "normal"            # ritmo dei bisogni: "relaxed", "normal" o "demanding
 
 [app]                      # l'app Moriko
 theme = "auto"             # "auto" (il bosco segue l'ora), "light" o "dark"
+accent = "pink"            # colore dei pulsanti: "pink", "mint" o "lavender"
 
 [notify]                   # notifiche del desktop (le manda Moriko sul desktop)
 enabled = true
@@ -76,6 +77,21 @@ weight = 0
 
 [feeding]
 full = 90                  # da questa sazietà rifiuta il cibo
+
+[favorite]                 # ogni spiritello ha un cibo preferito segreto
+happiness = 15             # felicità in più quando lo mangia
+
+[story]                    # la storia della buonanotte, una per sera (dal tramonto al risveglio)
+happiness = 10
+
+[garden]                   # l'orticello: un seme da annaffiare che diventa un fiore
+grow_days = 3              # giorni (annaffiato) per fiorire
+water_hours = 24           # un'annaffiata basta per tante ore
+happiness = 3              # felicità quando annaffiate insieme
+harvest_happiness = 15     # felicità quando raccogliete il fiore
+
+[treasures]                # tesoretti che trova da solo (sassolini, piume...)
+per_day = 1                # in media al giorno, da sveglio e in salute
 
 [bath]
 hygiene = 100              # igiene dopo la doccia

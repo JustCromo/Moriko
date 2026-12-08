@@ -25,7 +25,7 @@ class SettingsChoices(unittest.TestCase):
         cfg = config_mod.load_defaults()
         for _title, fields in st.SECTIONS:
             for f in fields:
-                if f.key == st.AUTOSTART or f.kind == "switch":
+                if f.key in st.NOT_CONFIG or f.kind == "switch":
                     continue
                 for value, label in st.choices(f.key, st.get(cfg, f.key), self.t, ("eDP-1",)):
                     self.assertTrue(label, f.key)
@@ -35,7 +35,7 @@ class SettingsChoices(unittest.TestCase):
                     config_mod.set_values({f.key: value}, self.path)
                 self.path.unlink()                # ogni voce parte dai predefiniti
         for f in (f for _t, fs in st.SECTIONS for f in fs if f.kind == "switch"
-                  and f.key != st.AUTOSTART):
+                  and f.key not in st.NOT_CONFIG):
             config_mod.set_values({f.key: False}, self.path)
         self.assertIs(config_mod.load(self.path)["notify"]["enabled"], False)
 

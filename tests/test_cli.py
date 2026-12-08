@@ -218,3 +218,25 @@ class Cli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_vacation_backup_restore_commands(self):
+        self.run_cli("egg")
+        self.now += 11 * 60
+        code, data = self.json_cli("vacation", "on")
+        self.assertEqual((code, data["status"]["away"]), (0, True))
+        self.assertEqual(self.json_cli("feed", "berry")[1]["error"]["code"], "away")
+        code, out, _ = self.run_cli("status")
+        self.assertEqual(code, 0)
+        self.assertIn("baby-sitter", out)
+        self.now += 10 * 86400
+        self.assertEqual(self.run_cli("vacation", "off")[0], 0)
+        self.assertEqual(self.run_cli("vacation", "off")[0], 1)
+        path = os.path.join(self._tmp.name, "copia.json")
+        code, data = self.json_cli("backup", path)
+        self.assertEqual((code, data["result"]), (0, path))
+        self.assertEqual(self.run_cli("backup", path)[0], 2)       # mai sopra un file
+        self.assertEqual(self.run_cli("restore", path)[0], 1)      # serve --replace
+        self.assertEqual(self.run_cli("restore", path, "--replace")[0], 0)
+        with open(os.path.join(self._tmp.name, "rotta.json"), "w") as f:
+            f.write("{")
+        self.assertEqual(self.run_cli("restore", f.name, "--replace")[0], 2)

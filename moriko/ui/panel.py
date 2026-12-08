@@ -75,7 +75,15 @@ GRASS = 44             # altezza del prato nello schermo (anche nel CSS)
 NEED_COLORS = {"satiety": "peach", "happiness": "pink", "hygiene": "sky", "energy": "lilac",
                "health": "mint"}
 ACTION_COLORS = {"feed": "peach", "clean": "sky", "play": "pink", "medicine": "mint",
-                 "light": "lilac", "nap": "lilac", "egg": "yellow", "goodbye": "pink"}
+                 "light": "lilac", "nap": "lilac", "egg": "yellow", "goodbye": "pink",
+                 "garden": "mint", "story": "lilac", "vacation": "peach"}
+# Colore d'accento scelto nelle impostazioni: ridefinisce il rosa dei pulsanti
+ACCENT_CSS = {
+    "pink": "",
+    "mint": "@define-color pink #9fe3c4; @define-color berry #2e9e74;",
+    "lavender": "@define-color pink #cdb8ff; @define-color berry #8a5fd6;",
+}
+_accent_provider = None
 # Lucciole (classe di animazione, x, y) e fiorellini sul prato (colore, x)
 FIREFLIES = (("f1", 40, 70), ("f2", 250, 50), ("f3", 120, 120), ("f4", 270, 150),
              ("f2", 70, 180), ("f3", 200, 95))
@@ -333,12 +341,19 @@ class Panel:
         self._setting_pops: list[Gtk.Popover] = []
         self._actions_key = None
 
+        global _accent_provider
         if not _css_loaded:
             provider = Gtk.CssProvider()
             provider.load_from_data(CSS, len(CSS))
             Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider,
                                                       Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+            _accent_provider = Gtk.CssProvider()
+            Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(),
+                                                      _accent_provider,
+                                                      Gtk.STYLE_PROVIDER_PRIORITY_USER + 2)
             _css_loaded = True
+        accent = ACCENT_CSS.get(cfg["app"]["accent"], "") or "/* rosa */"
+        _accent_provider.load_from_data(accent, len(accent))
 
         Gtk.Window.set_default_icon_name(APP_ID)      # l'icona installata da install.sh
         win = Gtk.ApplicationWindow(application=gtk_app, title=self.t("app.name"))
@@ -493,6 +508,12 @@ class Panel:
         box.append(Gtk.WindowHandle(child=top))
         self.collection_box = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
         box.append(self.collection_box)
+        box.append(Gtk.Label(label=self.t("panel.treasures"), xalign=0,
+                             css_classes=["moriko-need-label"]))
+        self.treasure_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
+                                        max_children_per_line=6, column_spacing=6,
+                                        row_spacing=6, valign=Gtk.Align.START)
+        box.append(self.treasure_box)
         box.append(Gtk.Label(label=self.t("panel.history"), xalign=0,
                              css_classes=["moriko-need-label"]))
         self.album_list = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
@@ -540,9 +561,19 @@ class Panel:
                                  css_classes=["moriko-setting"]))
             if f.key == st.AUTOSTART:
                 current = autostart.is_enabled()
+            elif f.key == st.VACATION:
+                current = bool((self.status or {}).get("away"))
+            elif f.key == st.BACKUP:
+                current = None
             else:
                 current = st.get(self.cfg, f.key)
-            if f.kind == "switch":
+            if f.key == st.VACATION:
+                row.append(self._toggle(current, self._vacation))
+            elif f.kind == "buttons":
+                card.append(row)
+                row = None
+                card.append(self._backup_buttons())
+            elif f.kind == "switch":
                 w = self._toggle(bool(current), lambda on, k=f.key: self._save(k, on))
                 row.append(w)
             else:
@@ -678,15 +709,85 @@ class Panel:
         self.watcher.refresh()
         self._toast(self.t("settings.saved"))
 
+    # --- vacanza e copie -------------------------------------------------------
+
+    def _vacation(self, on: bool) -> None:
+        command = ("vacation", "on" if on else "off")
+        try:
+            vm.dispatch(self.moriko, command)
+            self._toast(vm.result_message(command, None, self.t))
+        except MorikoError as err:
+            self._toast(self.t(f"error.{err.code}", **err.values))
+            GLib.idle_add(self._reload_settings)
+        self.watcher.refresh()
+
+    def _backup_buttons(self) -> Gtk.Widget:
+        box = Gtk.Box(spacing=8, homogeneous=True)
+        for label, handler in ((self.t("settings.backup_save"), self._backup_save),
+                               (self.t("settings.backup_restore"), self._backup_restore)):
+            b = Gtk.Button(child=Gtk.Label(label=label), css_classes=["moriko-picker"])
+            b.connect("clicked", lambda *_, h=handler: h())
+            box.append(b)
+        return box
+
+    def _backup_save(self) -> None:
+        name = time.strftime("moriko-%Y-%m-%d.json")
+        dlg = Gtk.FileDialog(title=self.t("settings.backup_save"), initial_name=name)
+
+        def done(d, res):
+            try:
+                path = d.save_finish(res).get_path()
+            except GLib.Error:
+                return                                    # annullato
+            try:
+                self.moriko.backup(path, overwrite=True)  # la finestra ha già chiesto conferma
+                self._toast(self.t("ok.backup_short"))
+            except MorikoError as err:
+                self._toast(self.t(f"error.{err.code}", **err.values))
+        dlg.save(self.win, None, done)
+
+    def _backup_restore(self) -> None:
+        dlg = Gtk.FileDialog(title=self.t("settings.backup_restore"))
+
+        def picked(d, res):
+            try:
+                path = d.open_finish(res).get_path()
+            except GLib.Error:
+                return
+            st_ = self.status or {}
+            if st_.get("phase") not in (None, "none", "gone"):    # c'è uno spiritello: conferma
+                ask = Gtk.AlertDialog(message=self.t("settings.restore_confirm"),
+                                      detail=self.t("settings.restore_detail"),
+                                      buttons=[self.t("action.cancel"),
+                                               self.t("settings.backup_restore")],
+                                      cancel_button=0, default_button=0)
+                ask.choose(self.win, None,
+                           lambda a, r: a.choose_finish(r) == 1 and self._do_restore(path))
+            else:
+                self._do_restore(path)
+        dlg.open(self.win, None, picked)
+
+    def _do_restore(self, path: str) -> None:
+        try:
+            self.moriko.restore(path, replace=True)
+            self._toast(self.t("ok.restore"))
+        except MorikoError as err:
+            self._toast(self.t(f"error.{err.code}", **err.values))
+        self.view = None
+        self._actions_key = None
+        self.watcher.refresh()
+
     def _reload_settings(self) -> bool:
         for pop in self._setting_pops:
             pop.popdown()
             pop.unparent()
         self._setting_pops = []
         old = self.stack.get_child_by_name("settings")
+        showing = self.stack.get_visible_child() is old
         new = self._build_settings()
         self.stack.add_named(new, None)
-        self.stack.set_visible_child(new)
+        if showing:
+            self.stack.set_visible_child(new)
         self.stack.remove(old)
         new_page = self.stack.get_page(new)
         new_page.set_name("settings")
@@ -706,6 +807,10 @@ class Panel:
     # --- aggiornamento ---------------------------------------------------------
 
     def _on_status(self, status: dict) -> None:
+        away = bool(status.get("away"))
+        if away != bool((self.status or {}).get("away")) and \
+                self.stack.get_child_by_name("settings") is not None:
+            GLib.idle_add(self._reload_settings)       # l'interruttore della vacanza segue lo stato
         self.status = status
         view = vm.build(status, self.t, self.cfg, time.time())
         if view == self.view:
@@ -791,6 +896,9 @@ class Panel:
             obj = self.sprites.objects[name[4:]]
             img.scale = max(1, size // obj.height)
             img.show_frame(obj.path, 0, obj.frames, obj.width, obj.height)
+        elif name not in self.sprites.icons and name in vm.ICON_FALLBACK:
+            self._set_icon(img, vm.ICON_FALLBACK[name], size)
+            return
         else:
             img.scale = max(1, size // 16)
             img.show_icon(self.sprites.icons.get(name) or self.sprites.icons["clean"])
@@ -891,6 +999,20 @@ class Panel:
         # storia: i tuoi spiritelli, dal più recente
         while (child := self.album_list.get_first_child()) is not None:   # GTK < 4.12
             self.album_list.remove(child)
+        try:
+            counts = self.moriko.treasures()
+        except MorikoError:
+            counts = {}
+        found = [(k, v) for k, v in counts.items() if v]
+        while (child := self.treasure_box.get_first_child()) is not None:
+            self.treasure_box.remove(child)
+        for kind, n in found:
+            self.treasure_box.append(Gtk.Label(
+                label=f"{vm.TREASURE_EMOJI[kind]} {self.t('treasure.' + kind)} × {n}",
+                css_classes=["moriko-chip"]))
+        if not found:
+            self.treasure_box.append(Gtk.Label(label=self.t("treasures.empty"), xalign=0,
+                                               wrap=True, css_classes=["moriko-dim"]))
         rows = vm.album_rows(entries, self.t)
         if not rows:
             self.album_list.append(Gtk.Label(label=self.t("album.empty"), xalign=0,

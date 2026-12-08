@@ -71,6 +71,8 @@ waiting for you. Can you raise all three grown-ups?
   </tr>
 </table>
 
+**And there's more:** 🌱 a little garden to water together until it blooms · 💎 tiny treasures it finds on its walks (pebbles, feathers, four-leaf clovers…) for your collection · 🌙 a bedtime story every evening · 🍓 a secret favorite food to discover.
+
 **How to play:** Moriko walks above your dock. **Click** it for a cuddle, **right-click**
 it to open the app. The app shows its needs (fullness, happiness, hygiene, energy, health)
 and has big buttons for everything else. When something is wrong, a small notification
@@ -130,9 +132,12 @@ Press the **⚙** button in the app.
 
 - **Language** and **pace** (relaxed, normal or demanding: how quickly it gets hungry and bored)
 - **App theme**: follows the time of day, always light, or always dark
+- **Color**: pink, mint or lavender
 - **On the desktop**: size, walking speed, below or above your windows, which screen
 - **Sleep**: bedtime, wake-up time, nap length
 - **Notifications** and quiet hours, **reactions** to music and fullscreen, **start at login**
+- 🧳 **Vacation**: going away? Leave it with the forest babysitter: its time stops until you're back
+- 💾 **Backup**: save your spirit and album to a file and restore it, even on another computer
 
 Everything is also saved in a plain text file, `~/.config/moriko/config.toml`.
 
@@ -151,6 +156,8 @@ moriko pet                        a cuddle
 moriko play ball|catch|guess      games (on the desktop)
 moriko nap                        a nap
 moriko light on|off               the light at night
+moriko vacation on|off            the forest babysitter (time stops)
+moriko backup FILE / restore FILE save or restore your spirit
 moriko album                      the spirits you have raised
 moriko view --json                everything a widget needs to draw it
 ```

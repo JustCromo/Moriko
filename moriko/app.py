@@ -10,10 +10,12 @@ from typing import Any, Callable
 
 from . import config as config_mod
 from .clock import Clock
-from .engine import Engine
+from .engine import Engine, shift_times
 from .errors import MorikoError
 from .state import State
-from .storage import Store, album_entry
+from pathlib import Path
+
+from .storage import Store, album_entry, make_backup, read_backup, write_backup
 
 Action = Callable[[Engine, "State | None"], "tuple[State | None, Any]"]
 
@@ -47,6 +49,12 @@ class App:
         if s is None:
             return
         self._record_album(s, notices)
+        if s.found:                         # i tesoretti trovati vanno nella collezione
+            counts = self.store.load_treasures()
+            for kind in s.found:
+                counts[kind] = counts.get(kind, 0) + 1
+            self.store.save_treasures(counts)
+            s.found = []
         if loaded is None or loaded.to_dict() != s.to_dict():
             self.store.save_state(s, loaded)
 
@@ -101,6 +109,53 @@ class App:
 
     def nap(self):
         return self.run(lambda e, s: (s, e.nap(s)))
+
+    def vacation(self, on: bool):
+        return self.run(lambda e, s: (s, e.vacation(s, on)))
+
+    def backup(self, path: Path, overwrite: bool = False) -> dict:
+        """Salva spiritello e album in un file (nuovo, salvo overwrite). Restituisce lo stato."""
+        def save(e: Engine, s: State | None):
+            album = self.store.load_album([])
+            write_backup(Path(path), make_backup(s, album, self.clock.now(),
+                                                 self.store.load_treasures()), overwrite)
+            return s, None
+        return self.run(save)[1]
+
+    def restore(self, path: Path, replace: bool = False) -> dict:
+        """Ripristina una copia. Lo spiritello riparte com'era quando l'hai salvato: il
+        tempo passato da allora non conta. Se ce n'è uno vivo serve replace=True."""
+        saved, album, treasures = read_backup(Path(path))
+        notices: list[str] = []
+        with self.store.locked():
+            current = self.store.load_state(notices)
+            if current is not None and current.phase != "gone" and not replace:
+                raise MorikoError("restore_alive")
+            if saved is not None:               # una copia senza spiritello porta solo l'album
+                shift_times(saved, self.clock.now() - saved.last_tick)
+                self.store.save_state(saved, current)
+            merged = {e["spirit_id"]: e for e in self.store.load_album(notices)}
+            merged.update({e["spirit_id"]: e for e in album})
+            self.store.save_album(list(merged.values())[-1000:])
+            counts = self.store.load_treasures()
+            self.store.save_treasures({k: max(v, treasures.get(k, 0)) for k, v in counts.items()})
+        return self.status()
+
+    def treasures(self) -> dict[str, int]:
+        with self.store.locked():
+            return self.store.load_treasures()
+
+    def story(self):
+        return self.run(lambda e, s: (s, e.story(s)))
+
+    def plant(self):
+        return self.run(lambda e, s: (s, e.plant(s)))
+
+    def water(self):
+        return self.run(lambda e, s: (s, e.water(s)))
+
+    def harvest(self):
+        return self.run(lambda e, s: (s, e.harvest(s)))
 
     def light(self, on: bool):
         return self.run(lambda e, s: (s, e.set_light(s, on)))

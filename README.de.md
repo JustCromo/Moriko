@@ -70,6 +70,8 @@ neues Ei auf dich. Schaffst du alle drei Erwachsenen?
   </tr>
 </table>
 
+**Und außerdem:** 🌱 ein Gärtchen, das ihr zusammen gießt, bis es blüht · 💎 kleine Schätze, die es beim Spazieren findet (Kiesel, Federn, Kleeblätter…), für deine Sammlung · 🌙 jeden Abend eine Gutenachtgeschichte · 🍓 ein geheimes Lieblingsessen zum Entdecken.
+
 **So wird gespielt:** Moriko spaziert über dem Dock. **Klick** es an zum Kuscheln,
 **Rechtsklick** öffnet die App. Die App zeigt seine Bedürfnisse (Sättigung, Freude,
 Sauberkeit, Energie, Gesundheit) und hat große Knöpfe für alles andere. Wenn etwas nicht
@@ -129,9 +131,12 @@ Drück den **⚙**-Knopf in der App.
 
 - **Sprache** und **Tempo** (entspannt, normal oder fordernd: wie schnell es hungrig wird und sich langweilt)
 - **App-Design**: folgt der Tageszeit, immer hell oder immer dunkel
+- **Farbe**: Rosa, Minze oder Lavendel
 - **Auf dem Desktop**: Größe, Lauftempo, unter oder über den Fenstern, welcher Bildschirm
 - **Schlaf**: Schlafenszeit, Aufwachzeit, Länge des Nickerchens
 - **Benachrichtigungen** und Ruhezeiten, **Reaktionen** auf Musik und Vollbild, **Start bei der Anmeldung**
+- 🧳 **Urlaub**: Du bist weg? Gib es dem Waldbabysitter: Seine Zeit steht still, bis du zurück bist
+- 💾 **Sicherung**: Speichere deinen Geist und das Album in einer Datei und stelle sie wieder her, auch auf einem anderen Computer
 
 Alles wird auch in einer einfachen Textdatei gespeichert, `~/.config/moriko/config.toml`.
 
@@ -150,6 +155,8 @@ moriko pet                        Streicheleinheit
 moriko play ball|catch|guess      Spiele (auf dem Desktop)
 moriko nap                        ein Nickerchen
 moriko light on|off               das Licht in der Nacht
+moriko vacation on|off            der Waldbabysitter (die Zeit steht still)
+moriko backup FILE / restore FILE Geist sichern oder wiederherstellen
 moriko album                      die Geister, die du großgezogen hast
 moriko view --json                alles, was ein Widget zum Zeichnen braucht
 ```

@@ -70,6 +70,8 @@ t'attend. Arriveras-tu à élever les trois adultes ?
   </tr>
 </table>
 
+**Et aussi :** 🌱 un petit potager à arroser ensemble jusqu'à ce qu'il fleurisse · 💎 des petits trésors qu'il trouve en se promenant (cailloux, plumes, trèfles…) pour ta collection · 🌙 une histoire pour s'endormir chaque soir · 🍓 un plat préféré secret à découvrir.
+
 **Comment jouer :** Moriko se promène au-dessus du dock. **Clique** dessus pour un câlin,
 **clic droit** pour ouvrir l'app. L'app montre ses besoins (satiété, bonheur, hygiène,
 énergie, santé) et a de gros boutons pour tout le reste. Quand quelque chose ne va pas, une
@@ -129,9 +131,12 @@ Appuie sur le bouton **⚙** dans l'app.
 
 - **Langue** et **rythme** (détendu, normal ou exigeant : à quelle vitesse il a faim et s'ennuie)
 - **Thème de l'app** : suit l'heure, toujours clair ou toujours sombre
+- **Couleur** : rose, menthe ou lavande
 - **Sur le bureau** : taille, vitesse de marche, sous ou au-dessus des fenêtres, quel écran
 - **Sommeil** : heure du coucher, du réveil, durée de la sieste
 - **Notifications** et heures de silence, **réactions** à la musique et au plein écran, **démarrage à la connexion**
+- 🧳 **Vacances** : tu pars ? Confie-le à la nounou de la forêt : son temps s'arrête jusqu'à ton retour
+- 💾 **Copie de sécurité** : enregistre ton esprit et l'album dans un fichier et restaure-les, même sur un autre ordinateur
 
 Tout est aussi enregistré dans un simple fichier texte, `~/.config/moriko/config.toml`.
 
@@ -150,6 +155,8 @@ moriko pet                        un câlin
 moriko play ball|catch|guess      jeux (sur le bureau)
 moriko nap                        une sieste
 moriko light on|off               la lumière la nuit
+moriko vacation on|off            la nounou de la forêt (le temps s'arrête)
+moriko backup FILE / restore FILE enregistre ou restaure ton esprit
 moriko album                      les esprits que tu as élevés
 moriko view --json                tout ce qu'un widget doit savoir pour le dessiner
 ```

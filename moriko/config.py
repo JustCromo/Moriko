@@ -17,6 +17,9 @@ MAX_CONFIG_BYTES = 64 * 1024
 LANGUAGES = ("it", "en", "es", "fr", "de")
 PACES = {"relaxed": 0.6, "normal": 1.0, "demanding": 1.5}   # moltiplica il calo dei bisogni
 THEMES = ("auto", "light", "dark")
+ACCENTS = ("pink", "mint", "lavender")
+TREASURES = {"pebble": 30, "feather": 25, "flower": 20, "pinecone": 15, "clover": 7,
+             "crystal": 3}                      # tipo: quanto è comune
 FOODS = ("berry", "acorn", "dew")
 GAMES = ("ball", "catch", "guess")
 SIDES = ("left", "right")
@@ -55,6 +58,13 @@ _RANGES: dict[str, tuple[float, float]] = {
     "stage.walk_speed": (1, 200),
     "stage.poll_seconds": (0.5, 60),
     "notify.repeat_hours": (0.25, 48),
+    "garden.grow_days": (0.01, 60),
+    "garden.water_hours": (0.1, 240),
+    "treasures.per_day": (0, 24),
+    "favorite.happiness": (0, 100),
+    "story.happiness": (0, 100),
+    "garden.happiness": (0, 100),
+    "garden.harvest_happiness": (0, 100),
 }
 _INTEGER_KEYS = {"poop.max", "pet.spam_clicks", "play.guess_rounds", "play.acorn_points", "care.hotaruppi_max", "care.kinopon_max",
                  "health.poops_bad", "stage.scale", "stage.bottom_margin", "stage.side_margin",
@@ -175,6 +185,8 @@ def validate(cfg: dict, path: Path) -> None:
         raise bad("pace")
     if cfg["app"]["theme"] not in THEMES:
         raise bad("app.theme")
+    if cfg["app"]["accent"] not in ACCENTS:
+        raise bad("app.accent")
     if cfg["sleep"]["start"] == cfg["sleep"]["end"]:
         raise bad("sleep.end")
     if cfg["time"]["egg_wobble_minutes"] > cfg["time"]["egg_minutes"]:

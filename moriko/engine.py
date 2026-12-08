@@ -2,23 +2,40 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
-
 import random
 import secrets
 
 from .clock import Clock
-from .config import FOODS, GAMES, PACES, SIDES, hhmm_minutes
+from .config import FOODS, GAMES, PACES, SIDES, TREASURES, hhmm_minutes
 from .errors import MorikoError
 
 ADULT_FORMS = ("hotaruppi", "kinopon", "karepachi")
-from .state import CARE_NEEDS, MAX_EVENTS, MAX_PET_CLICKS, NEEDS, State
+from .state import CARE_NEEDS, MAX_EVENTS, MAX_FOUND, MAX_PET_CLICKS, NEEDS, State
 
 HOUR = 3600.0
 DAY = 86400.0
 NEXT_PHASE = {"egg": "mokko", "mokko": "mokkun", "mokkun": "adult", "adult": "mature",
               "mature": "farewell_ready"}
 COUNTS_CARE = ("mokko", "mokkun")
+
+
+def shift_times(s: State, d: float) -> None:
+    """Sposta avanti di d secondi tutti gli orari dello spiritello, tranne la storia degli
+    eventi e l'inizio della vacanza: per lui è come se quel tempo non fosse passato."""
+    if d <= 0:
+        return
+    s.born_at += d
+    s.phase_started_at += d
+    s.last_tick += d
+    for key in ("sick_since", "next_poop_at", "nap_until", "critical_since", "last_pet_at",
+                "play_window_start", "last_story_at", "watered_until"):
+        if getattr(s, key) is not None:
+            setattr(s, key, getattr(s, key) + d)
+    for p in s.poops:
+        p["at"] += d
+    s.pet_clicks = [c + d for c in s.pet_clicks]
 
 
 class Engine:
@@ -83,6 +100,10 @@ class Engine:
         tick = float(self.cfg["time"]["tick_seconds"])
         if now < s.last_tick + tick:
             return False
+        if s.away_since is not None:
+            # In vacanza il suo tempo è fermo: tutto slitta in avanti insieme all'orologio.
+            shift_times(s, now - s.last_tick)
+            return True
         steps = int((now - s.last_tick) // tick)
         t = s.last_tick
         dt_h = tick / HOUR
@@ -162,6 +183,9 @@ class Engine:
             s.sick_counted = False
             self._event(s, "fell_sick", t)
 
+        self._grow_plant(s, t, dt_h)
+        self._find_treasure(s, t, dt_h, asleep)
+
         self._care_mistakes(s, t, dt_h)
         if self._check_leave(s, t):
             return
@@ -169,6 +193,32 @@ class Engine:
         duration = self.phase_duration(s.phase)
         if duration is not None and t >= s.phase_started_at + duration:
             self._next_phase(s, t)
+
+    def _grow_plant(self, s: State, t: float, dt_h: float) -> None:
+        """L'orticello cresce solo nelle ore in cui ha acqua; se ha sete aspetta, non muore."""
+        if not 1 <= s.plant_stage <= 3 or s.watered_until is None or t > s.watered_until:
+            return
+        s.plant_growth += dt_h
+        per_stage = self.cfg["garden"]["grow_days"] * 24 / 3
+        stage = min(4, 1 + int(round(s.plant_growth, 6) / per_stage))   # niente errori di somma
+        if stage > s.plant_stage:
+            s.plant_stage = stage
+            if stage == 4:
+                self._event(s, "bloomed", t)
+
+    def _find_treasure(self, s: State, t: float, dt_h: float, asleep: bool) -> None:
+        """Da sveglio e in salute ogni tanto trova un tesoretto. Il caso dipende solo dal
+        seme e dall'ora: non sposta gli altri tiri (cacche, evoluzione)."""
+        if asleep or s.sick_since is not None or len(s.found) >= MAX_FOUND:
+            return
+        chance = self.cfg["treasures"]["per_day"] / 16 * dt_h     # ~16 ore sveglio al giorno
+        rng = random.Random(f"{s.rng_seed}:treasure:{int(t)}")
+        if rng.random() >= chance:
+            return
+        kinds = list(TREASURES)
+        kind = rng.choices(kinds, weights=[TREASURES[k] for k in kinds])[0]
+        s.found.append(kind)
+        self._event(s, "found", t, kind)
 
     def _update_sleep(self, s: State, t: float) -> None:
         if s.nap_until is not None:
@@ -312,6 +362,8 @@ class Engine:
             raise MorikoError("is_egg")
         if s.phase == "farewell_ready":
             raise MorikoError("waiting_goodbye")
+        if s.away_since is not None:
+            raise MorikoError("away")
         if s.asleep and not allow_asleep:
             if s.nap_until is not None:
                 raise MorikoError("napping", minutes=self.nap_minutes_left(s))
@@ -330,6 +382,11 @@ class Engine:
         s.needs["happiness"] = min(100.0, s.needs["happiness"] + f["happiness"])
         s.needs["health"] = min(100.0, s.needs["health"] + f["health"])
         s.weight = min(10_000.0, s.weight + f["weight"])
+        if food == self.favorite_food(s):
+            s.needs["happiness"] = min(100.0, s.needs["happiness"]
+                                       + self.cfg["favorite"]["happiness"])
+            s.favorite_known = True
+            self._event(s, "favorite", now, food)
         if s.next_poop_at is None:
             p = self.cfg["poop"]
             hours = self._rand(s).uniform(p["min_hours_after_meal"], p["max_hours_after_meal"])
@@ -477,6 +534,80 @@ class Engine:
         self._event(s, "napped", now, str(int(nap["minutes"])))
         return int(nap["minutes"])
 
+    # --- cibo preferito, buonanotte, orticello --------------------------------------
+
+    def favorite_food(self, s: State) -> str:
+        """Il cibo preferito, fisso per ogni spiritello (dal suo seme), da scoprire."""
+        digest = hashlib.sha256(f"{s.rng_seed}:favorite".encode()).digest()
+        return FOODS[digest[0] % len(FOODS)]
+
+    def story(self, s: State | None) -> None:
+        """La storia della buonanotte: una per sera, dal tramonto fino al risveglio."""
+        now = self._require_awake_spirit(s, allow_asleep=True)
+        if s.nap_until is not None:
+            raise MorikoError("napping", minutes=self.nap_minutes_left(s))
+        if not (self.is_dusk(now) or self.is_night(now)):
+            raise MorikoError("not_evening", time=self.cfg["sleep"]["dusk"])
+        if s.last_story_at is not None and 0 <= now - s.last_story_at < 12 * HOUR:
+            raise MorikoError("story_told")
+        s.last_story_at = now
+        s.needs["happiness"] = min(100.0, s.needs["happiness"] + self.cfg["story"]["happiness"])
+        self._event(s, "story", now)
+
+    def plant(self, s: State | None) -> None:
+        now = self._require_awake_spirit(s)
+        if s.plant_stage:
+            raise MorikoError("already_planted")
+        s.plant_stage, s.plant_growth, s.watered_until = 1, 0.0, None
+        self._event(s, "planted", now)
+
+    def water(self, s: State | None) -> None:
+        now = self._require_awake_spirit(s)
+        g = self.cfg["garden"]
+        if not s.plant_stage:
+            raise MorikoError("no_plant")
+        if s.plant_stage == 4:
+            raise MorikoError("plant_bloomed")
+        if s.watered_until is not None and s.watered_until - now > g["water_hours"] * HOUR / 2:
+            raise MorikoError("not_thirsty")
+        s.watered_until = now + g["water_hours"] * HOUR
+        s.needs["happiness"] = min(100.0, s.needs["happiness"] + g["happiness"])
+        self._event(s, "watered", now)
+
+    def harvest(self, s: State | None) -> None:
+        """Il fiore sbocciato va nella collezione dei tesoretti; si può seminare di nuovo."""
+        now = self._require_awake_spirit(s)
+        if s.plant_stage != 4:
+            raise MorikoError("not_bloomed")
+        s.plant_stage, s.plant_growth, s.watered_until = 0, 0.0, None
+        s.needs["happiness"] = min(100.0, s.needs["happiness"]
+                                   + self.cfg["garden"]["harvest_happiness"])
+        if len(s.found) < MAX_FOUND:
+            s.found.append("flower")
+        self._event(s, "harvested", now)
+
+    def plant_thirsty(self, s: State) -> bool:
+        return 1 <= s.plant_stage <= 3 and (s.watered_until is None
+                                            or self.clock.now() > s.watered_until)
+
+    # --- vacanza ----------------------------------------------------------------
+
+    def vacation(self, s: State | None, on: bool) -> None:
+        """Lo affida alla baby-sitter del bosco (il suo tempo si ferma) o lo riporta a casa."""
+        if not on:
+            if s is None or s.away_since is None:
+                raise MorikoError("not_away")
+            now = self.effective_now(s)
+            s.away_since = None
+            self._event(s, "vacation", now, "end")
+            return
+        now = self._require_awake_spirit(s, allow_asleep=True)
+        s.nap_until = None                    # il pisolino finisce: lo riprende al ritorno
+        if s.asleep and not self.is_night(now):
+            s.asleep = False
+        s.away_since = now
+        self._event(s, "vacation", now, "start")
+
     def set_light(self, s: State | None, on: bool) -> None:
         now = self._require_awake_spirit(s, allow_asleep=True)
         s.light_on = on
@@ -504,6 +635,8 @@ class Engine:
             return "egg"
         if s.phase == "farewell_ready":
             return "waiting"
+        if s.away_since is not None:
+            return "away"
         if s.asleep:
             return "asleep"
         if s.sick_since is not None:
@@ -521,7 +654,7 @@ class Engine:
     def alerts(self, s: State) -> list[str]:
         if s.phase == "farewell_ready":
             return ["goodbye"]
-        if s.phase not in ("mokko", "mokkun", "adult", "mature"):
+        if s.phase not in ("mokko", "mokkun", "adult", "mature") or s.away_since is not None:
             return []
         low = self.cfg["needs"]["low"]
         out = []
@@ -578,6 +711,12 @@ class Engine:
             "asleep": s.asleep,
             "napping": s.nap_until is not None,
             "nap_ends_at": int(s.nap_until) if s.nap_until is not None else None,
+            "away": s.away_since is not None,
+            "favorite_food": self.favorite_food(s) if s.favorite_known else None,
+            "garden": {"stage": s.plant_stage, "thirsty": self.plant_thirsty(s)},
+            "story_told": s.last_story_at is not None
+                          and 0 <= max(now, s.last_tick) - s.last_story_at < 12 * HOUR,
+            "away_since": int(s.away_since) if s.away_since is not None else None,
             "light_on": s.light_on,
             "poops": [{"id": p["id"], "x": p["x"]} for p in s.poops],
             "care_mistakes": s.care_mistakes,

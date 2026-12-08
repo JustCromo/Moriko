@@ -8,9 +8,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..config import LANGUAGES, PACES, THEMES
+from ..config import ACCENTS, LANGUAGES, PACES, THEMES
 
 AUTOSTART = "autostart"          # non è nel file di configurazione: è un file XDG autostart
+VACATION = "vacation"            # stato dello spiritello: lo affidi alla baby-sitter del bosco
+BACKUP = "backup"                # due pulsanti: salva una copia / ripristina
+NOT_CONFIG = (AUTOSTART, VACATION, BACKUP)
 
 # Nome di ogni lingua scritto in quella lingua: chi non capisce la lingua attuale la ritrova
 LANGUAGE_NAMES = {"it": "Italiano", "en": "English (US)", "es": "Español", "fr": "Français",
@@ -27,7 +30,7 @@ NAP_MINUTES = (15, 20, 30, 45, 60)
 class Field:
     key: str                     # chiave puntata della configurazione (o AUTOSTART)
     label: str                   # chiave del testo
-    kind: str                    # "segment" (pillole), "choice" (menu) o "switch"
+    kind: str                    # "segment" (pillole), "choice" (menu), "switch" o "buttons"
     hint: str = ""
 
 
@@ -36,6 +39,7 @@ SECTIONS: tuple[tuple[str, tuple[Field, ...]], ...] = (
         Field("language", "settings.language", "choice"),
         Field("pace", "settings.pace", "segment", "settings.pace_hint"),
         Field("app.theme", "settings.theme", "segment"),
+        Field("app.accent", "settings.accent", "segment"),
     )),
     ("settings.desktop", (
         Field("stage.scale", "settings.scale", "segment"),
@@ -57,6 +61,10 @@ SECTIONS: tuple[tuple[str, tuple[Field, ...]], ...] = (
         Field("notify.enabled", "settings.notify", "switch"),
         Field("notify.quiet_start", "settings.quiet_start", "choice"),
         Field("notify.quiet_end", "settings.quiet_end", "choice"),
+    )),
+    ("settings.spirit", (
+        Field(VACATION, "settings.vacation", "switch", "settings.vacation_hint"),
+        Field(BACKUP, "settings.backup", "buttons", "settings.backup_hint"),
     )),
     ("settings.startup", (
         Field(AUTOSTART, "settings.autostart", "switch", "settings.autostart_hint"),
@@ -85,6 +93,9 @@ def choices(key: str, current, t, monitors: tuple[str, ...] = ()) -> list[tuple[
         out = [(p, t(f"settings.pace_{p}")) for p in PACES]
     elif key == "app.theme":
         out = [(th, t(f"settings.theme_{th}")) for th in THEMES]
+    elif key == "app.accent":
+        dots = {"pink": "🌸", "mint": "🍃", "lavender": "🪻"}
+        out = [(a, f"{dots[a]} {t(f'settings.accent_{a}')}") for a in ACCENTS]
     elif key == "stage.scale":
         out = [(n, f"{n}×") for n in SCALES]
     elif key == "stage.walk_speed":
@@ -115,7 +126,7 @@ def choices(key: str, current, t, monitors: tuple[str, ...] = ()) -> list[tuple[
 
 def needs_rebuild(key: str) -> bool:
     """Cambiare lingua o tema ridisegna tutta l'app."""
-    return key in ("language", "app.theme")
+    return key in ("language", "app.theme", "app.accent")
 
 
 def dark_app(theme: str, sky: str) -> bool:

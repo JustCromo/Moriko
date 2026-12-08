@@ -16,6 +16,18 @@ HEADROOM = 16          # pixel dello sprite sopra la testa per zzz e cuori
 WANDER_ANIMS = ("idle", "glow")
 MIN_WALK = 24          # distanza minima di una passeggiata, in pixel dello sprite
 PAUSE = (2.0, 7.0)     # pausa tra una passeggiata e l'altra, secondi
+# Gesti da fermo, tra una passeggiata e l'altra: (animazione, durata in secondi).
+# "turn" non ha animazione: si gira dall'altra parte.
+FIDGETS = {
+    "look": ("look", 3.0),     # si guarda intorno: sinistra, centro, destra
+    "wave": ("wave", 2.0),     # ti saluta
+    "hop": ("happy", 1.2),     # saltello contento
+    "doze": ("sleep", 2.6),    # gli si chiudono gli occhi (con gli zzz)
+    "huff": ("angry", 1.0),    # sbuffa (Karepachi, o quando è proprio sporco)
+    "turn": (None, 0.0),
+}
+FIDGET_CHANCE = 0.7            # probabilità di un gesto in ogni pausa
+FIDGET_DELAY = (0.6, 1.6)      # dopo quanto, dall'inizio della pausa
 SHOWER_SECONDS = 1.0   # acqua necessaria (soffione sopra di lui) per lavarlo
 SHOWER_TIMEOUT = 60.0  # il soffione non usato sparisce
 FAREWELL_SECONDS = 4.0
@@ -59,6 +71,12 @@ REACTIONS: dict[str, tuple[str, float, str | None]] = {
     "cleaned": ("happy", 1.2, None),
     "angry": ("angry", 2.0, None),
     "evolved": ("happy", 2.5, "heart"),
+    "favorite": ("happy", 3.0, "heart"),     # il suo cibo preferito!
+    "story": ("happy", 2.0, "heart"),
+    "planted": ("happy", 1.2, None),
+    "watered": ("happy", 1.5, "heart"),
+    "harvested": ("happy", 2.5, "heart"),
+    "found": ("happy", 2.0, "heart"),        # ha trovato un tesoretto
 }
 HEAD_OVERLAYS = ("heart", "zzz")
 
@@ -221,6 +239,8 @@ class Actor:
     hidden: bool = False              # finestra a schermo intero sul suo schermo: si nasconde
     # Prima riga non trasparente per (forma, animazione): la calcola il palco dagli sprite.
     head_top: dict = field(default_factory=dict)
+    fidget_at: float | None = None    # quando fare il prossimo gesto da fermo
+    fidget: str | None = None         # gesto in corso (per i test e il palco)
     _anim_name: tuple[str, str] | None = None
     _anim_start: float = 0.0
     _last_tick: float | None = None
@@ -743,9 +763,14 @@ class Actor:
             self.walking = False
             return
         lo, hi = self.bounds()
+        self.fidget = None
         if not self.walking:
             if self.dancing():
                 return                          # con la musica resta lì a saltellare
+            if self.fidget_at is not None and now >= self.fidget_at and not self.hidden:
+                self.fidget_at = None
+                if self._start_fidget(now):
+                    return
             if now >= self.pause_until and hi - lo >= MIN_WALK * self.scale:
                 for _ in range(8):
                     t = self.rng.uniform(lo, hi)
@@ -763,9 +788,48 @@ class Actor:
             self.x = self.target
             self.walking = False
             self.pause_until = now + self.rng.uniform(*PAUSE)
+            self.fidget_at = (now + self.rng.uniform(*FIDGET_DELAY)
+                              if self.rng.random() < FIDGET_CHANCE else None)
         else:
             self.x += step * self.facing
         self.x = min(hi, max(lo, self.x))
+
+    # --- gesti da fermo -----------------------------------------------------------
+
+    def fidget_weights(self) -> dict[str, float]:
+        """Quanto è probabile ogni gesto, secondo come sta e chi è."""
+        st = self.status or {}
+        needs = st.get("needs") or {}
+        form = st.get("form") or "mokko"
+        w = {"look": 3.0, "wave": 1.5, "turn": 2.0, "hop": 0.0, "doze": 0.0, "huff": 0.0}
+        if needs.get("happiness", 0) >= 60:
+            w["hop"] = 2.0
+        if needs.get("energy", 100) < 40:
+            w["doze"] = 3.0
+        if form == "karepachi":            # brontolone: sbuffa e saluta poco
+            w["huff"], w["wave"] = 1.5, 0.5
+        elif needs.get("hygiene", 100) < 30:
+            w["huff"] = 1.0
+        if st.get("phase") == "mature":     # da anziano si muove meno: guarda e sonnecchia
+            w["hop"] *= 0.5
+            w["doze"] += 1.0
+        return {k: v for k, v in w.items()
+                if v > 0 and (FIDGETS[k][0] is None or self.sprites.has(form, FIDGETS[k][0]))}
+
+    def _start_fidget(self, now: float) -> bool:
+        weights = self.fidget_weights()
+        if not weights:
+            return False
+        name = self.rng.choices(list(weights), weights=list(weights.values()))[0]
+        self.fidget = name
+        anim, seconds = FIDGETS[name]
+        if anim is None:                    # si gira e resta lì ancora un momento
+            self.facing = -self.facing
+            self.pause_until = max(self.pause_until, now + 1.0)
+            return True
+        self.override = _Override(anim, now + seconds)
+        self.pause_until = max(self.pause_until, now + seconds + self.rng.uniform(0.5, 1.5))
+        return True
 
     def _tick_shower(self, now: float, dt: float) -> None:
         sh = self.shower
@@ -785,8 +849,8 @@ class Actor:
 
     def visible(self, now: float) -> bool:
         st = self.status or {}
-        if st.get("phase") in (None, "none") or self.hidden:
-            return False
+        if st.get("phase") in (None, "none") or self.hidden or st.get("away"):
+            return False                     # in vacanza è dalla baby-sitter del bosco
         if self.hidden_after is not None and now >= self.hidden_after:
             return False
         return True

@@ -57,6 +57,14 @@ def build_parser(t: Texts) -> argparse.ArgumentParser:
     play.add_argument("side", nargs="?", choices=("left", "right"), help=t("help.side"))
     add("nap", "help.nap")
     add("light", "help.light").add_argument("onoff", choices=("on", "off"))
+    add("vacation", "help.vacation").add_argument("onoff", choices=("on", "off"))
+    add("story", "help.story")
+    add("garden", "help.garden").add_argument("what", choices=("plant", "water", "harvest"))
+    add("treasures", "help.treasures")
+    add("backup", "help.backup").add_argument("file", help=t("help.file"))
+    restore = add("restore", "help.restore")
+    restore.add_argument("file", help=t("help.file"))
+    restore.add_argument("--replace", action="store_true", help=t("help.replace"))
     add("goodbye", "help.goodbye")
     add("egg", "help.egg")
     add("album", "help.album")
@@ -121,8 +129,16 @@ def render_status(t: Texts, st: dict, now: float) -> str:
     for k in NEEDS:
         v = st["needs"][k]
         lines.append(f"  {t('need.' + k):<{width}}  {_bar(v)} {v:3d}")
+    g = st.get("garden") or {}
+    if g.get("stage"):
+        lines.append(f"{t('action.garden')}: {t('plant.stage_' + str(g['stage']))}"
+                     + (f" · {t('status.thirsty')}" if g.get("thirsty") else ""))
+    if st.get("favorite_food"):
+        lines.append(t("status.favorite", food=t("food." + st["favorite_food"])))
     light = t("status.light_on") if st["light_on"] else t("status.light_off")
     lines.append(f"{t('status.poops')}: {len(st['poops'])} · {t('status.light')}: {light}")
+    if st.get("away"):
+        lines.append(t("status.away"))
     if st["alerts"]:
         lines.append(f"{t('status.alerts')}: " + ", ".join(t(f"alert.{a}") for a in st["alerts"]))
     if st["clock_behind"]:
@@ -162,6 +178,11 @@ def _run(args: argparse.Namespace, t: Texts, cfg: dict) -> tuple[str, dict]:
     if cmd == "album":
         entries, notices = app.album()
         return render_album(t, entries), {"album": entries, "notices": notices}
+
+    if cmd == "treasures":
+        counts = app.treasures()
+        lines = [f"{t('treasure.' + k)}: {v}" for k, v in counts.items() if v]
+        return "\n".join(lines) or t("treasures.empty"), {"treasures": counts}
 
     if cmd == "status":
         st = app.status()
@@ -220,6 +241,22 @@ def _run(args: argparse.Namespace, t: Texts, cfg: dict) -> tuple[str, dict]:
     elif cmd == "light":
         _, st = app.light(args.onoff == "on")
         msg = t(f"ok.light_{args.onoff}")
+    elif cmd == "story":
+        _, st = app.story()
+        msg = t("ok.story")
+    elif cmd == "garden":
+        _, st = getattr(app, args.what)()
+        msg = t(f"ok.{args.what}")
+    elif cmd == "vacation":
+        _, st = app.vacation(args.onoff == "on")
+        msg = t(f"ok.vacation_{args.onoff}")
+    elif cmd == "backup":
+        path = os.path.abspath(os.path.expanduser(args.file))
+        st = app.backup(path)
+        return t("ok.backup", path=path), {"result": path, "status": st}
+    elif cmd == "restore":
+        st = app.restore(os.path.abspath(os.path.expanduser(args.file)), args.replace)
+        msg = t("ok.restore")
     elif cmd == "goodbye":
         _, st = app.goodbye()
         msg = t("ok.goodbye")

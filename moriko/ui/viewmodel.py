@@ -20,6 +20,11 @@ from ..state import NEEDS
 # icone: nome in "icons" di sprites.json, oppure "obj:<oggetto>" (primo fotogramma)
 NEED_ICONS = {"satiety": "feed", "happiness": "obj:heart", "hygiene": "obj:shower",
               "energy": "obj:zzz", "health": "medicine"}
+# Icone nuove: finché gli sprite non ci sono, si usa un'immagine che c'è già.
+ICON_FALLBACK = {"story": "obj:heart", "garden": "obj:leaf_falling", "seed": "obj:food_acorn",
+                 "watering_can": "obj:food_dew", "bloom": "obj:heart"}
+TREASURE_EMOJI = {"pebble": "🪨", "feather": "🪶", "flower": "🌼", "pinecone": "🌲",
+                  "clover": "🍀", "crystal": "💎"}
 STAGE_GAMES = ("ball", "catch", "guess")   # giochi del palco, nell'ordine del menu
 ALERT_ICONS = {"sick": "medicine", "hungry": "feed", "poop": "obj:poop", "dirty": "obj:shower",
                "sad": "obj:heart", "tired": "obj:zzz", "light": "light", "goodbye": "goodbye"}
@@ -60,7 +65,7 @@ class Need:
 
 @dataclass(frozen=True)
 class View:
-    kind: str                                   # "none", "egg", "living", "farewell", "gone"
+    kind: str                                   # "none", "egg", "living", "farewell", "away", "gone"
     title: str
     subtitle: str
     form: str | None = None
@@ -112,6 +117,26 @@ def collection(entries: list[dict], status: dict | None, t) -> list[tuple[str, s
     """(forma, nome o '???', già vista) per tutte le forme, nell'ordine di crescita."""
     seen = seen_forms(entries, status)
     return [(f, t(f"form.{f}") if f in seen else "???", f in seen) for f in COLLECTION]
+
+
+MOMENT_SECONDS = 120
+
+
+def recent_moment(status: dict, t, now: float) -> str:
+    """Frase per un bel momento degli ultimi due minuti (cibo preferito, tesoretto, fiore)."""
+    for e in reversed(status.get("events") or []):
+        if not 0 <= now - e["at"] < MOMENT_SECONDS:
+            return ""
+        if e["type"] == "favorite":
+            return t("bubble.favorite")
+        if e["type"] == "found" and e.get("detail") in TREASURE_EMOJI:
+            d = e["detail"]
+            return t("bubble.found", item=f"{t('treasure.' + d)} {TREASURE_EMOJI[d]}")
+        if e["type"] == "bloomed":
+            return t("bubble.bloomed")
+        if e["type"] == "story":
+            return t("bubble.story")
+    return ""
 
 
 def sky(cfg: dict, now: float, asleep: bool = False, light_on: bool = True) -> str:
@@ -169,6 +194,15 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
                     actions=(bye,), sky=sky(cfg, now), bubble=t("bubble.farewell"),
                     bubble_icon="goodbye")
 
+    if status.get("away"):
+        fmt = "%m/%d" if getattr(t, "lang", "") == "en" else "%d/%m"   # inglese (US): mese/giorno
+        since = time.strftime(fmt, time.localtime(status.get("away_since") or now))
+        home = Action("vacation", t("action.vacation_off"), "goodbye", ("vacation", "off"),
+                      highlight=True)
+        return View("away", title, subtitle, form=form, animation="wave",
+                    mood=t("face.away"), message=t("panel.away", since=since),
+                    actions=(home,), sky=sky(cfg, now), bubble=t("bubble.away"))
+
     alerts = tuple(status.get("alerts", []))
     asleep = status.get("asleep", False)
     napping = status.get("napping", False)
@@ -179,8 +213,10 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
         sleeping = t("panel.sleeping", wake=cfg["sleep"]["end"]) if asleep else ""
 
     # Cibo: i tre cibi
-    foods = tuple(Action(f"food_{f}", _capital(t(f"food.{f}")), f"obj:food_{f}", ("feed", f),
-                         enabled=not asleep, hint=sleeping) for f in FOODS)
+    fav = status.get("favorite_food")         # scoperto: ha il cuoricino
+    foods = tuple(Action(f"food_{f}", _capital(t(f"food.{f}")) + (" ♥" if f == fav else ""),
+                         f"obj:food_{f}", ("feed", f), enabled=not asleep, hint=sleeping)
+                  for f in FOODS)
     feed = Action("feed", t("action.feed"), "feed", enabled=not asleep, hint=sleeping,
                   highlight=not asleep and "hungry" in alerts, children=foods)
 
@@ -211,6 +247,32 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
                   highlight=not no_play and "sad" in alerts, children=children)
 
     actions = [feed, clean, play]
+
+    # Orticello: semina, annaffia, raccogli (solo quello che si può fare adesso)
+    garden = status.get("garden") or {"stage": 0, "thirsty": False}
+    stage = garden["stage"]
+    if stage == 0:
+        g_children = (Action("plant", t("action.plant"), "seed", ("garden", "plant"),
+                             enabled=not asleep, hint=sleeping),)
+    elif stage == 4:
+        g_children = (Action("harvest", t("action.harvest"), "bloom", ("garden", "harvest"),
+                             enabled=not asleep, highlight=True, hint=sleeping),)
+    else:
+        g_children = (Action("water", t("action.water"), "watering_can", ("garden", "water"),
+                             enabled=not asleep and garden["thirsty"],
+                             highlight=garden["thirsty"],
+                             hint=sleeping or ("" if garden["thirsty"]
+                                               else t("error.not_thirsty"))),)
+    actions.append(Action("garden", t("action.garden"), "garden",
+                          enabled=any(c.enabled for c in g_children),
+                          highlight=not asleep and any(c.highlight for c in g_children),
+                          hint=sleeping, children=g_children))
+
+    # Buonanotte: dal tramonto, una storia per sera
+    if sky(cfg, now) in ("dusk", "night") and not napping:
+        told = status.get("story_told", False)
+        actions.append(Action("story", t("action.story"), "story", ("story",),
+                              enabled=not told, hint=t("error.story_told") if told else ""))
     if status.get("sick"):
         actions.append(Action("medicine", t("action.medicine"), "medicine", ("medicine",),
                               highlight=True))
@@ -235,10 +297,16 @@ def build(status: dict, t, cfg: dict, now: float) -> View:
              else "low" if status["needs"][k] < low else "ok", NEED_ICONS[k])
         for k in NEEDS)
     details = ((t("status.weight"), f"{status['weight']:g} {t('unit.grams')}"),)
+    if stage:
+        details += ((t("action.garden"), t(f"plant.stage_{stage}")
+                     + (" 💧" if garden["thirsty"] else "")),)
     alert_texts = tuple(_capital(t(f"alert.{a}")) for a in alerts)
     news_id, news_text = news(status, t, now)
     # la nuvoletta parla in prima persona, con un tono tenero
     bubble = t(f"bubble.alert_{alerts[0]}") if alerts else t(f"bubble.{status['mood']}")
+    moment = recent_moment(status, t, now)
+    if moment:                                   # un momento speciale appena successo
+        bubble = moment
     return View("living", title, subtitle, form=form, animation=status["animation"],
                 mood=t(f"face.{status['mood']}"), message=sleeping,
                 alert_ids=alerts, alerts=alert_texts,
@@ -261,6 +329,9 @@ def dispatch(app, command) -> object:
         "play": lambda: app.guess(args[1]) if len(args) > 1 else app.offer_game(args[0]),
         "goodbye": app.goodbye,
         "egg": app.egg,
+        "story": app.story,
+        "garden": lambda: getattr(app, args[0])(),
+        "vacation": lambda: app.vacation(args[0] == "on"),
     }
     result, _ = calls[name]()
     return result
@@ -281,6 +352,10 @@ def result_message(command, result, t) -> str:
         return t(f"ok.light_{args[0]}")
     if name == "nap":
         return t("ok.nap", minutes=result)
+    if name == "vacation":
+        return t(f"ok.vacation_{args[0]}")
+    if name == "garden":
+        return t(f"ok.{args[0]}")
     if name == "egg":
         return t("ok.egg_short")
     if name == "play":
@@ -320,7 +395,7 @@ def image(sprites, name: str) -> dict | None:
                 "height": obj.height}
     path = sprites.icons.get(name)
     if path is None:
-        return None
+        return image(sprites, ICON_FALLBACK[name]) if name in ICON_FALLBACK else None
     return {"file": str(path), "frames": 1, "width": 16, "height": 16}
 
 

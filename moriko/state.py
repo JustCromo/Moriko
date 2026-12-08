@@ -19,7 +19,8 @@ EVENT_TYPES = (
     "egg_laid", "hatched", "evolved", "poop", "fell_sick", "cured", "fell_asleep", "woke_up", "napped",
     "care_mistake", "farewell_ready", "left", "ate", "refused", "cleaned", "bathed",
     "medicine", "petted", "angry", "light", "shower_offered",
-    "game_offered", "played", "guessed",
+    "game_offered", "played", "guessed", "vacation",
+    "favorite", "story", "planted", "watered", "bloomed", "harvested", "found",
     "named",  # solo per leggere stati vecchi: il nome proprio non esiste più
 )
 MAX_EVENTS = 50
@@ -56,6 +57,13 @@ class State:
     poop_seq: int = 0
     next_poop_at: float | None = None
     nap_until: float | None = None    # pisolino in corso: dorme fino a quest'ora
+    away_since: float | None = None   # in vacanza (dalla baby-sitter del bosco) da quest'ora
+    favorite_known: bool = False      # hai scoperto il suo cibo preferito
+    last_story_at: float | None = None
+    plant_stage: int = 0              # 0 niente, 1 seme, 2 germoglio, 3 bocciolo, 4 fiore
+    plant_growth: float = 0.0         # ore di crescita (solo quando è annaffiato)
+    watered_until: float | None = None
+    found: list[str] = field(default_factory=list)   # tesoretti da mettere nella collezione
     care_mistakes: int = 0
     crit_minutes: dict[str, float] = field(default_factory=lambda: {k: 0.0 for k in CARE_NEEDS})
     crit_counted: dict[str, bool] = field(default_factory=lambda: {k: False for k in CARE_NEEDS})
@@ -126,6 +134,17 @@ def _ts(raw: dict, key: str) -> float:
 
 def _opt_ts(raw: dict, key: str) -> float | None:
     return _opt_num(raw, key, MIN_TS, MAX_TS)
+
+
+MAX_FOUND = 5
+TREASURE_KINDS = ("pebble", "feather", "flower", "pinecone", "clover", "crystal")
+
+
+def _found(val: object) -> list[str]:
+    if not isinstance(val, list) or len(val) > MAX_FOUND \
+            or any(not isinstance(v, str) or v not in TREASURE_KINDS for v in val):
+        raise InvalidState("found")
+    return list(val)
 
 
 def from_dict(raw: object) -> State:
@@ -218,6 +237,14 @@ def from_dict(raw: object) -> State:
         poops=poops, poop_seq=poop_seq,
         next_poop_at=_opt_ts(raw, "next_poop_at"),
         nap_until=_opt_ts(raw, "nap_until"),
+        away_since=_opt_ts(raw, "away_since"),   # stati vecchi: assente = None
+        # orto, storie e tesoretti: negli stati vecchi mancano, si parte da zero
+        favorite_known=_bool(raw, "favorite_known") if "favorite_known" in raw else False,
+        last_story_at=_opt_ts(raw, "last_story_at"),
+        plant_stage=_int(raw, "plant_stage", 0, 4) if "plant_stage" in raw else 0,
+        plant_growth=_num(raw, "plant_growth", 0, 1e7) if "plant_growth" in raw else 0.0,
+        watered_until=_opt_ts(raw, "watered_until"),
+        found=_found(raw.get("found", [])),
         care_mistakes=_int(raw, "care_mistakes", 0, MAX_COUNTER),
         crit_minutes=crit_minutes, crit_counted=crit_counted,
         critical_since=_opt_ts(raw, "critical_since"),
@@ -244,7 +271,8 @@ def _check_consistency(s: State) -> None:
     }
     if s.form not in allowed_forms[s.phase]:
         raise InvalidState("form")
-    for key in ("sick_since", "critical_since", "last_pet_at", "play_window_start"):
+    for key in ("sick_since", "critical_since", "last_pet_at", "play_window_start",
+                "last_story_at"):
         val = getattr(s, key)
         if val is not None and val > s.last_tick + 3600:
             raise InvalidState(key)
@@ -255,5 +283,10 @@ def _check_consistency(s: State) -> None:
             raise InvalidState("final_phase")
     elif s.left_at is not None or s.leave_reason is not None or s.album_recorded:
         raise InvalidState("left_at")
+    # come per gli altri orari: al massimo un po' oltre l'ultimo passo simulato
+    if s.away_since is not None and (s.phase not in LIVING_PHASES
+                                     or s.away_since > s.last_tick + 3600
+                                     or s.nap_until is not None):
+        raise InvalidState("away_since")
     if s.nap_until is not None and (not s.asleep or s.nap_until > s.last_tick + 240 * 60):
         raise InvalidState("nap_until")

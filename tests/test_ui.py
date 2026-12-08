@@ -38,7 +38,7 @@ class ViewModel(EngineCase):
         v = self.view(s)
         self.assertEqual(v.title, "Mokko")
         self.assertTrue(v.subtitle.startswith("Cucciolo · "))
-        self.assertEqual(self.ids(v), ["feed", "clean", "play", "nap"])   # di giorno
+        self.assertEqual(self.ids(v), ["feed", "clean", "play", "garden", "nap"])   # di giorno
         self.assertEqual([n.id for n in v.needs],
                          ["satiety", "happiness", "hygiene", "energy", "health"])
         feed, clean = v.actions[0], v.actions[1]
@@ -223,7 +223,7 @@ class PanelActions(DiskCase):
         # ogni comando della vista funziona davvero, passando da dispatch come fa l'app
         self.clock.advance(hours=3)
         v = vm.build(self.app.status(), t, self.cfg, self.clock.now())
-        feed, clean, play, nap = v.actions
+        feed, clean, play, garden, nap = v.actions
         vm.dispatch(self.app, feed.children[0].command)
         self.assertEqual(self.app.status()["events"][-1]["type"], "ate")
         self.assertEqual(vm.dispatch(self.app, clean.children[1].command), "bathed")  # niente palco

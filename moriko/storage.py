@@ -23,6 +23,9 @@ from . import state as st
 from .errors import MorikoError
 
 MAX_FILE_BYTES = 256 * 1024
+MAX_BACKUP_BYTES = 4 * 1024 * 1024
+BACKUP_FORMAT = "moriko-backup"
+BACKUP_VERSION = 1
 MAX_ALBUM_ENTRIES = 1000
 ALBUM_VERSION = 1
 LOCK_TIMEOUT = 5.0
@@ -63,6 +66,7 @@ class Store:
         self.bak_path = self.dir / "state.json.bak"
         self.album_path = self.dir / "album.json"
         self.album_bak_path = self.dir / "album.json.bak"
+        self.treasures_path = self.dir / "treasures.json"
         self.lock_path = self.dir / "lock"
         self.stage_lock_path = self.dir / "stage.lock"
 
@@ -270,6 +274,24 @@ class Store:
         notices.append("album_reset")
         return []
 
+    # --- tesoretti (la collezione resta anche quando uno spiritello se ne va) ---------
+
+    def load_treasures(self) -> dict[str, int]:
+        try:
+            data = self._read(self.treasures_path)
+            if data is None:
+                return {k: 0 for k in st.TREASURE_KINDS}
+            return validate_treasures(parse_json(data))
+        except UnsafeFile:
+            raise MorikoError("unsafe_path", path=str(self.treasures_path)) from None
+        except BadContent:
+            self._quarantine(self.treasures_path)
+            return {k: 0 for k in st.TREASURE_KINDS}
+
+    def save_treasures(self, counts: dict[str, int]) -> None:
+        validate_treasures({"version": 1, "counts": counts})
+        self._write_atomic(self.treasures_path, dump_json({"version": 1, "counts": counts}))
+
     def save_album(self, entries: list[dict]) -> None:
         validate_album({"version": ALBUM_VERSION, "entries": entries})
         try:
@@ -280,6 +302,82 @@ class Store:
             self._write_atomic(self.album_bak_path, old)
         self._write_atomic(self.album_path,
                            dump_json({"version": ALBUM_VERSION, "entries": entries}))
+
+
+# --- copia di sicurezza ---------------------------------------------------------
+# Un file solo con spiritello e album, da salvare dove vuoi e ripristinare (anche su un
+# altro computer). Quando lo si legge è un file qualunque: si controlla tutto.
+
+def make_backup(s: st.State | None, album: list[dict], now: float,
+                treasures: dict[str, int] | None = None) -> bytes:
+    return dump_json({"format": BACKUP_FORMAT, "version": BACKUP_VERSION, "saved_at": now,
+                      "state": s.to_dict() if s is not None else None,
+                      "album": {"version": ALBUM_VERSION, "entries": album},
+                      "treasures": {"version": 1, "counts": treasures or {}}})
+
+
+def write_backup(path: Path, data: bytes, overwrite: bool = False) -> None:
+    """Scrive la copia in un file nuovo. Con overwrite (l'utente ha già confermato nella
+    finestra di salvataggio) sostituisce il file in modo atomico, senza seguire collegamenti."""
+    if overwrite:
+        tmp = path.with_name(f".{path.name}.{secrets.token_hex(6)}.tmp")
+        write_backup(tmp, data)
+        try:
+            os.replace(tmp, path)
+        except OSError as exc:
+            os.unlink(tmp)
+            raise MorikoError("state_unreadable", path=str(path), detail=exc.strerror) from None
+        return
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                     0o600)
+    except FileExistsError:
+        raise MorikoError("backup_exists", path=str(path)) from None
+    except OSError as exc:
+        raise MorikoError("state_unreadable", path=str(path), detail=exc.strerror) from None
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def read_backup(path: Path) -> tuple[st.State | None, list[dict], dict[str, int]]:
+    """Legge e controlla una copia. Solleva backup_invalid per qualunque contenuto sbagliato."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise MorikoError("unsafe_path", path=str(path)) from None
+        raise MorikoError("state_unreadable", path=str(path), detail=exc.strerror) from None
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise MorikoError("unsafe_path", path=str(path))
+        data = os.read(fd, MAX_BACKUP_BYTES + 1)
+    finally:
+        os.close(fd)
+    try:
+        if len(data) > MAX_BACKUP_BYTES:
+            raise BadContent("too large")
+        raw = parse_json(data)
+        if not isinstance(raw, dict) or raw.get("format") != BACKUP_FORMAT \
+                or raw.get("version") != BACKUP_VERSION:
+            raise BadContent("format")
+        state = None if raw.get("state") is None else st.from_dict(raw["state"])
+        album = validate_album(raw.get("album"))
+        treasures = validate_treasures(raw.get("treasures", {"version": 1, "counts": {}}))
+    except (BadContent, st.InvalidState):
+        raise MorikoError("backup_invalid", path=str(path)) from None
+    return state, album, treasures
+
+
+def validate_treasures(raw: object) -> dict[str, int]:
+    if not isinstance(raw, dict) or raw.get("version") != 1 or not isinstance(raw.get("counts"), dict):
+        raise BadContent("treasures")
+    counts = raw["counts"]
+    if any(k not in st.TREASURE_KINDS or isinstance(v, bool) or not isinstance(v, int)
+           or not 0 <= v <= st.MAX_COUNTER for k, v in counts.items()):
+        raise BadContent("treasures")
+    return {k: counts.get(k, 0) for k in st.TREASURE_KINDS}
 
 
 def album_entry(s: st.State) -> dict:

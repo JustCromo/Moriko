@@ -11,7 +11,7 @@ from unittest import mock
 from moriko.errors import MorikoError
 from moriko.stage import launch
 from moriko.stage import sprites as sprites_mod
-from moriko.stage.actor import FAREWELL_SECONDS, Actor
+from moriko.stage.actor import FAREWELL_SECONDS, FIDGETS, Actor
 from moriko.state import FORMS
 
 REAL = sprites_mod.default_dir()
@@ -877,3 +877,94 @@ class TallerWindow(ActorCase):
         self.actor.extra_height = 500
         self.assertEqual(self.actor.line_y, base + 500)
         self.assertEqual(self.actor.char_hit().y, hit.y + 500)   # clic e disegno insieme
+
+
+def needs(**kw):
+    base = {"satiety": 80, "happiness": 80, "hygiene": 80, "energy": 80, "health": 100}
+    base.update(kw)
+    return base
+
+
+class IdleGestures(ActorCase):
+    """Tra una passeggiata e l'altra fa piccoli gesti: si guarda intorno, saluta..."""
+
+    def live(self, st, seconds=600):
+        self.actor.sync(st, self.now)
+        seen = {}
+        end = self.now + seconds
+        while self.now < end:
+            self.now += 0.05
+            self.actor.tick(self.now)
+            if self.actor.fidget:
+                seen[self.actor.fidget] = seen.get(self.actor.fidget, 0) + 1
+                self.assertFalse(self.actor.walking)          # mai mentre cammina
+        return seen
+
+    def test_gestures_happen_and_use_real_animations(self):
+        st = dict(status(), needs=needs())
+        seen = self.live(st)
+        self.assertTrue({"look", "wave", "turn", "hop"} <= set(seen), seen)
+        self.assertNotIn("doze", seen)                    # non è stanco
+        self.assertNotIn("huff", seen)
+
+    def test_shows_the_gesture_animation_then_walks_again(self):
+        self.actor.sync(dict(status(), needs=needs()), self.now)
+        self.actor.tick(self.now)
+        self.actor.walking = False
+        self.actor.fidget_at = self.now
+        self.actor.rng = random.Random(3)
+        self.actor.tick(self.now + 0.01)
+        name = self.actor.fidget
+        self.assertIsNotNone(name)
+        if name != "turn":
+            self.assertEqual(self.actor.current()[1], FIDGETS[name][0])
+        walked = False
+        for _ in range(int(15 / 0.05)):                  # il gesto finisce e riparte a camminare
+            self.now += 0.05
+            self.actor.tick(self.now)
+            walked = walked or self.actor.walking
+        self.assertTrue(walked)
+
+    def test_weights_follow_needs_and_character(self):
+        a = self.actor
+        a.sync(dict(status(), needs=needs(energy=20, happiness=30)), self.now)
+        w = a.fidget_weights()
+        self.assertIn("doze", w)
+        self.assertNotIn("hop", w)
+        a.sync(dict(status(phase="adult", form="karepachi"), needs=needs()), self.now)
+        w = a.fidget_weights()
+        self.assertGreater(w["huff"], 0)
+        self.assertLess(w["wave"], 1.0)
+
+    def test_tired_spirit_dozes_with_zzz(self):
+        a = self.actor
+        a.sync(dict(status(), needs=needs(energy=10)), self.now)
+        a.tick(self.now)
+        a.rng = random.Random(0)
+        for _ in range(50):                              # finché non sonnecchia
+            a.override, a.fidget_at, a.walking = None, self.now, False
+            a.tick(self.now)
+            if a.fidget == "doze":
+                break
+        self.assertEqual(a.fidget, "doze")
+        names = [s.anim_key[1] for s in a.scene(self.now).sprites]
+        self.assertIn("zzz", names)
+
+    def test_no_gestures_while_busy_hidden_or_with_music(self):
+        a = self.actor
+        for setup in (lambda: setattr(a, "music", True),
+                      lambda: a.set_hidden(True)):
+            a.music, a.hidden = False, False
+            a.override = None
+            setup()
+            seen = self.live(dict(status(), needs=needs()), seconds=120)
+            self.assertEqual(seen, {})
+        a.music, a.hidden = False, False
+        seen = self.live(dict(status(animation="sad"), needs=needs()), seconds=120)
+        self.assertEqual(seen, {})                       # triste: resta fermo, niente gesti
+
+    def test_away_spirit_is_not_on_the_desktop(self):
+        a = self.actor
+        a.sync(dict(status(), needs=needs(), away=True), self.now)
+        self.assertFalse(a.visible(self.now))
+        self.assertEqual(a.scene(self.now).sprites, ())

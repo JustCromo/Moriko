@@ -70,6 +70,8 @@ Al final de su vida se despide y entra en tu **álbum**. Luego te espera un huev
   </tr>
 </table>
 
+**Y además:** 🌱 un huertito que regar juntos hasta que florezca · 💎 tesoritos que encuentra paseando (piedrecitas, plumas, tréboles…) para tu colección · 🌙 el cuento de buenas noches cada tarde · 🍓 una comida favorita secreta por descubrir.
+
 **Cómo se juega:** Moriko pasea encima del dock. **Haz clic** para darle un mimo, **clic
 derecho** para abrir la app. La app muestra sus necesidades (saciedad, felicidad, higiene,
 energía, salud) y tiene botones grandes para todo lo demás. Cuando algo va mal, una pequeña
@@ -129,9 +131,12 @@ Pulsa el botón **⚙** en la app.
 
 - **Idioma** y **ritmo** (relajado, normal o exigente: lo rápido que le entran hambre y aburrimiento)
 - **Tema de la app**: según la hora, siempre claro o siempre oscuro
+- **Color**: rosa, menta o lavanda
 - **En el escritorio**: tamaño, velocidad al caminar, debajo o encima de las ventanas, qué pantalla
 - **Sueño**: hora de dormir, hora de despertar, duración de la siesta
 - **Notificaciones** y horas de silencio, **reacciones** a la música y la pantalla completa, **inicio al entrar**
+- 🧳 **Vacaciones**: ¿te vas? Déjalo con la niñera del bosque: su tiempo se detiene hasta que vuelvas
+- 💾 **Copia de seguridad**: guarda tu espíritu y el álbum en un archivo y restáuralos, incluso en otro ordenador
 
 Todo se guarda también en un archivo de texto sencillo, `~/.config/moriko/config.toml`.
 
@@ -150,6 +155,8 @@ moriko pet                        un mimo
 moriko play ball|catch|guess      juegos (en el escritorio)
 moriko nap                        una siesta
 moriko light on|off               la luz de noche
+moriko vacation on|off            la niñera del bosque (el tiempo se detiene)
+moriko backup FILE / restore FILE guarda o restaura tu espíritu
 moriko album                      los espíritus que has criado
 moriko view --json                todo lo que un widget necesita para dibujarlo
 ```

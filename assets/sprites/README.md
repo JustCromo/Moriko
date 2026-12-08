@@ -15,7 +15,7 @@ Sono sostituibili con sprite fatti a mano, purché rispettino questo formato.
 | Forma | Fase | Animazioni |
 |---|---|---|
 | ghiandino | uovo | idle, wobble (sta per schiudersi), hatch (6 fotogrammi; l'ultimo lascia solo i gusci) |
-| mokko | cucciolo | idle, walk, eat, sleep, happy, sad, sick, angry, bathe, wave, look |
+| mokko | cucciolo | idle, walk, eat, sleep, happy, sad, sick, angry, bathe, wave, look, yawn, stretch, sit, sneeze, scratch, dance |
 | mokkun | giovane | come mokko |
 | hotaruppi | adulto, cura ottima | come mokko + glow (alone notturno; anche sleep ha l'alone) |
 | kinopon | adulto, cura normale | come mokko |
@@ -25,6 +25,10 @@ Significato: idle = fermo (respira e sbatte le palpebre), walk = cammina, eat = 
 happy = salta contento, sad = triste con lacrima, sick = malato (pallido, sudato), angry = infastidito
 (cliccato troppo), bathe = si lava con le bolle, wave = saluta (anche il saluto finale), look = guarda
 sinistra / centro / destra (gioco "da che parte guardo?", un fotogramma per direzione).
+Gesti da fermo: yawn = sbadiglia (anche quando si addormenta), stretch = si stiracchia (anche al
+risveglio), sit = seduto a riposare, sneeze = starnuto (quando è un po' sporco), scratch = si gratta
+la testa perplesso (quando si annoia), dance = balla con la musica. Sono facoltativi: un set di
+sprite che non li ha usa al loro posto idle, happy, sleep o look.
 
 ## Oggetti (objects/)
 poop (cacca da cliccare), ball (pallina), food_berry / food_acorn / food_dew (cibi), medicine,

@@ -820,7 +820,7 @@ class SystemReactions(ActorCase):
         self.actor.walking = False
         self.actor.pause_until = self.now + 100
         self.now = 3000.5                        # dentro la finestra del cuoricino
-        self.assertEqual(self.char().anim_key, ("char", "mokko/happy"))
+        self.assertEqual(self.char().anim_key, ("char", "mokko/dance"))
         self.assertIn("heart", self.objs())
         self.now = 3002.0                        # fuori: niente cuore
         self.assertNotIn("heart", self.objs())
@@ -968,3 +968,75 @@ class IdleGestures(ActorCase):
         a.sync(dict(status(), needs=needs(), away=True), self.now)
         self.assertFalse(a.visible(self.now))
         self.assertEqual(a.scene(self.now).sprites, ())
+
+
+class NewGestures(ActorCase):
+    """Sbadiglio, stiracchiata, seduto, starnuto, grattatina, ballo (seconda serie di sprite)."""
+
+    def test_every_form_has_the_new_animations(self):
+        for form in ("mokko", "mokkun", "hotaruppi", "kinopon", "karepachi"):
+            for anim in ("yawn", "stretch", "sit", "sneeze", "scratch", "dance"):
+                self.assertTrue(self.sprites.has(form, anim), (form, anim))
+                a = self.sprites.anim(form, anim)
+                self.assertEqual((a.width, a.height), (32, 32))
+
+    def test_gestures_follow_needs(self):
+        a = self.actor
+        a.sync(dict(status(), needs=needs()), self.now)
+        w = a.fidget_weights()
+        self.assertIn("stretch", w)
+        self.assertIn("sit", w)
+        for g in ("yawn", "sneeze", "scratch"):
+            self.assertNotIn(g, w)                # sta benone: niente di questo
+        a.sync(dict(status(), needs=needs(energy=50, hygiene=30, happiness=40)), self.now)
+        w = a.fidget_weights()
+        for g in ("yawn", "sneeze", "scratch"):
+            self.assertIn(g, w)
+        self.assertNotIn("hop", w)
+
+    def test_new_gestures_show_their_animation(self):
+        seen = set()
+        a = self.actor
+        a.sync(dict(status(), needs=needs(energy=50, hygiene=30, happiness=40)), self.now)
+        a.tick(self.now)
+        for seed in range(200):
+            a.rng = random.Random(seed)
+            a.override, a.walking, a.fidget_at = None, False, self.now
+            a.tick(self.now)
+            if a.fidget and FIDGETS[a.fidget][0]:
+                self.assertEqual(a.current()[1], FIDGETS[a.fidget][0])
+                seen.add(a.fidget)
+        self.assertTrue({"yawn", "stretch", "sit", "sneeze", "scratch"} <= seen, seen)
+
+    def test_falls_asleep_yawning_and_wakes_up_stretching(self):
+        a = self.actor
+        a.sync(status(), self.now)
+        a.sync(status(animation="sleep", events=[ev(1, "fell_asleep")]), self.now)
+        self.assertEqual(a.current()[1], "yawn")
+        self.now += 2
+        a.tick(self.now)
+        self.assertEqual(a.current()[1], "sleep")
+        a.sync(status(events=[ev(1, "fell_asleep"), ev(2, "woke_up")]), self.now)
+        self.assertEqual(a.current()[1], "stretch")
+
+    def test_old_sprite_sets_without_new_animations_still_work(self):
+        meta = json.loads((REAL / "sprites.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "sprites"
+            shutil.copytree(REAL, root)
+            for form in meta["characters"]:
+                for anim in ("yawn", "stretch", "sit", "sneeze", "scratch", "dance"):
+                    meta["characters"][form]["animations"].pop(anim, None)
+            (root / "sprites.json").write_text(json.dumps(meta))
+            old = sprites_mod.load(root)
+            a = Actor(old, scale=3, rng=random.Random(1))
+            a.resize(1920)
+            a.sync(dict(status(), needs=needs(energy=30, hygiene=20, happiness=30)), self.now)
+            self.assertFalse({"yawn", "stretch", "sit", "sneeze", "scratch"} & set(a.fidget_weights()))
+            a.music = True
+            a.tick(self.now)
+            self.assertEqual(a.current()[1], "happy")     # balla col vecchio saltello
+            a.music = False
+            a.sync(dict(status(), events=[ev(1, "woke_up")]), self.now)
+            self.assertEqual(a.current()[1], "happy")     # stiracchiata -> saltello
+            a.scene(self.now)

@@ -84,6 +84,9 @@ def eyes(cv, cx, ey, gap, state, col=(28, 26, 24), big=False):
             for yy in range(2): cv.put(ex, ey + yy, col); cv.put(ex + 1, ey + yy, col)
             if ex < cx: cv.put(ex - 1, ey - 2, col); cv.put(ex, ey - 2, col); cv.put(ex + 1, ey - 1, col)
             else: cv.put(ex + 2, ey - 2, col); cv.put(ex + 1, ey - 2, col); cv.put(ex, ey - 1, col)
+        elif state == "squint":         # > < (sta per starnutire)
+            if ex < cx: cv.put(ex, ey - 1, col); cv.put(ex + 1, ey, col); cv.put(ex, ey + 1, col)
+            else: cv.put(ex + 1, ey - 1, col); cv.put(ex, ey, col); cv.put(ex + 1, ey + 1, col)
         elif state == "look_l":
             for yy in range(2): cv.put(ex - 1, ey + yy - 1, col); cv.put(ex, ey + yy - 1, col)
         elif state == "look_r":
@@ -100,6 +103,11 @@ def mouth(cv, cx, my, state, col=(28, 26, 24)):
     elif state == "flat": cv.put(cx - 1, my + 1, col); cv.put(cx, my + 1, col)
     elif state == "frown": cv.put(cx - 1, my + 1, col); cv.put(cx, my, col); cv.put(cx + 1, my + 1, col)
     elif state == "wavy": cv.put(cx - 2, my + 1, col); cv.put(cx - 1, my, col); cv.put(cx, my + 1, col); cv.put(cx + 1, my, col)
+    elif state == "yawn":
+        cv.put(cx - 1, my, col); cv.put(cx, my, col); cv.put(cx + 1, my, col)
+        for yy in (my + 1, my + 2):
+            cv.put(cx - 2, yy, col); cv.put(cx - 1, yy, (150, 50, 60)); cv.put(cx, yy, (190, 70, 70)); cv.put(cx + 1, yy, (150, 50, 60)); cv.put(cx + 2, yy, col)
+        cv.put(cx - 1, my + 3, col); cv.put(cx, my + 3, col); cv.put(cx + 1, my + 3, col)
     elif state == "big":
         for x in range(cx - 2, cx + 3): cv.put(x, my, col)
         for x in range(cx - 1, cx + 2): cv.put(x, my + 1, (190, 70, 70))
@@ -274,6 +282,33 @@ def draw_form(form, eye="open", mth="smile", sq=1.0, dy=0, dx=0, extras=(), glow
         mouth(cv, cx, ey + 3, mth if mth != "smile" else "flat")
     # effetti
     if "tear" in extras: tear(cv, 10 + dx, 17 + dy)
+    body_pal = {"mokko": MOSS, "mokkun": MOSS, "hotaruppi": TEAL, "kinopon": STEM, "karepachi": LEAF}.get(form, MOSS)
+    for ex in extras:
+        if ex.startswith("paw"):          # zampetta che gratta la testa: paw0 / paw1
+            k = int(ex[3:])
+            py = int(top + 4 - k)
+            # bordo destro della testa su quella riga (contorno scuro, ignorando le ali)
+            edge = max([x for x in range(int(cx), min(S, int(cx) + 13)) if cv.get(x, py)[:3] == OUT[:3] and cv.get(x, py)[3]] or [int(cx) + 6])
+            px = edge - 1 + k
+            ring = [(px - 1, py), (px + 2, py), (px, py - 1), (px + 1, py - 1), (px - 1, py + 1), (px + 2, py + 1), (px, py + 2), (px + 1, py + 2)]
+            for (x, y) in ring: cv.put(x, y, OUT)
+            for (x, y) in [(px, py), (px + 1, py), (px, py + 1), (px + 1, py + 1)]: cv.put(x, y, body_pal["light"])
+            cv.put(px, py, body_pal["hi"])
+        if ex == "question":
+            q = (250, 246, 236); qs = (70, 70, 110)
+            pts = [(0, 0), (1, 0), (2, 0), (3, 1), (3, 2), (2, 3), (1, 4), (1, 5), (1, 7)]
+            for (x, y) in pts: cv.put(3 + x, 2 + y + 1, qs)
+            for (x, y) in pts: cv.put(3 + x, 2 + y, q)
+        if ex.startswith("note"):          # nota musicale: note0 (sinistra) / note1 (destra)
+            k = int(ex[4:]); nx, ny = (3, 6) if k == 0 else (25, 4)
+            nc, ns = (250, 236, 150), (90, 70, 40)
+            pts = [(0, 4), (1, 4), (0, 5), (1, 5), (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (3, 0), (4, 1)]
+            for (x, y) in pts: cv.put(nx + x, ny + y + 1, ns)
+            for (x, y) in pts: cv.put(nx + x, ny + y, nc)
+        if ex == "spray":
+            for (x, y) in [(8, 0), (10, -1), (9, 2), (12, 1), (11, 3), (13, -1), (14, 2)]:
+                cv.put(cx + x, base - 9 + y, (200, 232, 250)); 
+            for (x, y) in [(10, 1), (12, 0)]: cv.put(cx + x, base - 9 + y, (255, 255, 255))
     if "sweat" in extras: sweat(cv, 24 + dx, 12 + dy)
     if "bubbles" in extras:
         rnd = random.Random(frame * 7 + 1)
@@ -475,6 +510,21 @@ def anims_for(form):
     A["wave"] = dict(fps=4, loop=True, frames=[draw_form(form, "happy", "smile", 1.0, arm=0), draw_form(form, "happy", "smile", 1.0, arm=2),
                                              draw_form(form, "open", "smile", 1.0, arm=0), draw_form(form, "happy", "smile", 1.0, arm=2)])
     A["look"] = dict(fps=1, loop=False, frames=[draw_form(form, "look_l", "flat"), draw_form(form, "open", "flat"), draw_form(form, "look_r", "flat")])
+    # gesti da fermo (seconda serie)
+    def e(s):   # Karepachi tiene sempre gli occhi socchiusi brontoloni
+        return "open" if form == "karepachi" and s in ("happy", "look_l", "look_r") else s
+    A["yawn"] = dict(fps=4, loop=False, frames=[draw_form(form, "open", "smile", 1.0), draw_form(form, "closed", "yawn", 1.04),
+                                              draw_form(form, "closed", "yawn", 1.07, extras=("tear",)), draw_form(form, "blink", "smile", 1.0)])
+    A["stretch"] = dict(fps=4, loop=False, frames=[draw_form(form, "open", "smile", 1.0), draw_form(form, "closed", "smile", 1.1, arm=1),
+                                                 draw_form(form, "closed", "open", 1.18, arm=2), draw_form(form, e("happy"), "smile", 0.96)])
+    A["sit"] = dict(fps=2, loop=True, frames=[draw_form(form, "open", "smile", 0.86), draw_form(form, "open", "smile", 0.89)])
+    A["sneeze"] = dict(fps=5, loop=False, frames=[draw_form(form, "squint", "open", 1.06),
+                                                draw_form(form, "closed", "big", 0.9, dx=-1, extras=("spray",)),
+                                                draw_form(form, "open", "flat", 1.0)])
+    A["scratch"] = dict(fps=4, loop=True, frames=[draw_form(form, e("look_l"), "flat", 1.0, extras=("paw0", "question")), draw_form(form, e("look_l"), "wavy", 0.98, extras=("paw1", "question")),
+                                                draw_form(form, e("look_l"), "flat", 1.0, extras=("paw0",)), draw_form(form, e("look_l"), "wavy", 0.98, extras=("paw1", "question"))])
+    A["dance"] = dict(fps=6, loop=True, frames=[draw_form(form, e("happy"), "smile", 0.95, dx=-2, arm=1, extras=("note0",)), draw_form(form, e("happy"), "big", 1.05, dy=-1),
+                                              draw_form(form, e("happy"), "smile", 0.95, dx=2, arm=1, extras=("note1",)), draw_form(form, e("happy"), "big", 1.05, dy=-1)])
     if form == "hotaruppi":
         A["glow"] = dict(fps=3, loop=True, frames=[draw_form(form, "open", "smile", 1.0, glow=True), draw_form(form, "open", "smile", 0.97, glow=True)])
     return A

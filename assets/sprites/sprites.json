@@ -102,6 +102,42 @@
           "frames": 3,
           "fps": 1,
           "loop": false
+        },
+        "yawn": {
+          "file": "characters/mokko/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/mokko/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/mokko/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/mokko/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/mokko/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/mokko/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
         }
       }
     },
@@ -173,6 +209,42 @@
           "frames": 3,
           "fps": 1,
           "loop": false
+        },
+        "yawn": {
+          "file": "characters/mokkun/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/mokkun/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/mokkun/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/mokkun/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/mokkun/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/mokkun/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
         }
       }
     },
@@ -244,6 +316,42 @@
           "frames": 3,
           "fps": 1,
           "loop": false
+        },
+        "yawn": {
+          "file": "characters/hotaruppi/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/hotaruppi/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/hotaruppi/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/hotaruppi/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/hotaruppi/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/hotaruppi/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
         },
         "glow": {
           "file": "characters/hotaruppi/glow.png",
@@ -321,6 +429,42 @@
           "frames": 3,
           "fps": 1,
           "loop": false
+        },
+        "yawn": {
+          "file": "characters/kinopon/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/kinopon/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/kinopon/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/kinopon/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/kinopon/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/kinopon/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
         }
       }
     },
@@ -392,6 +536,42 @@
           "frames": 3,
           "fps": 1,
           "loop": false
+        },
+        "yawn": {
+          "file": "characters/karepachi/yawn.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "stretch": {
+          "file": "characters/karepachi/stretch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": false
+        },
+        "sit": {
+          "file": "characters/karepachi/sit.png",
+          "frames": 2,
+          "fps": 2,
+          "loop": true
+        },
+        "sneeze": {
+          "file": "characters/karepachi/sneeze.png",
+          "frames": 3,
+          "fps": 5,
+          "loop": false
+        },
+        "scratch": {
+          "file": "characters/karepachi/scratch.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "dance": {
+          "file": "characters/karepachi/dance.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
         }
       }
     }

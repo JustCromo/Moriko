@@ -25,6 +25,11 @@ FIDGETS = {
     "doze": ("sleep", 2.6),    # gli si chiudono gli occhi (con gli zzz)
     "huff": ("angry", 1.0),    # sbuffa (Karepachi, o quando è proprio sporco)
     "turn": (None, 0.0),
+    "yawn": ("yawn", 1.5),     # sbadiglia (con la lacrimuccia)
+    "stretch": ("stretch", 1.2),   # si stiracchia
+    "sit": ("sit", 5.0),       # si siede un po' a riposare
+    "sneeze": ("sneeze", 0.9), # starnutisce (quando è un po' sporco)
+    "scratch": ("scratch", 2.0),   # si gratta la testa, perplesso (quando si annoia)
 }
 FIDGET_CHANCE = 0.7            # probabilità di un gesto in ogni pausa
 FIDGET_DELAY = (0.6, 1.6)      # dopo quanto, dall'inizio della pausa
@@ -77,7 +82,12 @@ REACTIONS: dict[str, tuple[str, float, str | None]] = {
     "watered": ("happy", 1.5, "heart"),
     "harvested": ("happy", 2.5, "heart"),
     "found": ("happy", 2.0, "heart"),        # ha trovato un tesoretto
+    "fell_asleep": ("yawn", 1.5, None),      # sbadiglia, poi dorme
+    "woke_up": ("stretch", 1.2, None),       # si sveglia e si stiracchia
 }
+# Se un set di sprite personalizzato non ha un'animazione, si usa questa al suo posto.
+ANIM_FALLBACK = {"dance": "happy", "yawn": "sleep", "stretch": "happy", "sit": "idle",
+                 "sneeze": "idle", "scratch": "look"}
 HEAD_OVERLAYS = ("heart", "zzz")
 
 
@@ -389,6 +399,9 @@ class Actor:
             g.looked, g.phase, g.until = looked, "look", now + GUESS_LOOK
         elif kind in REACTIONS:
             anim, seconds, overlay = REACTIONS[kind]
+            form = (self.status or {}).get("form") or "mokko"
+            if not self.sprites.has(form, anim):
+                anim = ANIM_FALLBACK.get(anim, "idle")
             self.override = _Override(anim, now + seconds)
             self.walking = False
             self.pause_until = now + seconds + 1.0
@@ -801,11 +814,18 @@ class Actor:
         st = self.status or {}
         needs = st.get("needs") or {}
         form = st.get("form") or "mokko"
-        w = {"look": 3.0, "wave": 1.5, "turn": 2.0, "hop": 0.0, "doze": 0.0, "huff": 0.0}
+        w = {"look": 3.0, "wave": 1.5, "turn": 2.0, "hop": 0.0, "doze": 0.0, "huff": 0.0,
+             "stretch": 1.0, "sit": 1.5, "yawn": 0.0, "sneeze": 0.0, "scratch": 0.0}
         if needs.get("happiness", 0) >= 60:
             w["hop"] = 2.0
+        elif needs.get("happiness", 100) < 50:
+            w["scratch"] = 1.5
         if needs.get("energy", 100) < 40:
             w["doze"] = 3.0
+        if needs.get("energy", 100) < 55:
+            w["yawn"] = 2.0
+        if needs.get("hygiene", 100) < 40:
+            w["sneeze"] = 1.5
         if form == "karepachi":            # brontolone: sbuffa e saluta poco
             w["huff"], w["wave"] = 1.5, 0.5
         elif needs.get("hygiene", 100) < 30:
@@ -813,6 +833,7 @@ class Actor:
         if st.get("phase") == "mature":     # da anziano si muove meno: guarda e sonnecchia
             w["hop"] *= 0.5
             w["doze"] += 1.0
+            w["sit"] += 1.5
         return {k: v for k, v in w.items()
                 if v > 0 and (FIDGETS[k][0] is None or self.sprites.has(form, FIDGETS[k][0]))}
 
@@ -879,9 +900,11 @@ class Actor:
             return form, anim
         anim = "walk" if self.walking else self.base_anim()
         if not self.walking and self.dancing():
-            anim = "happy"
+            anim = "dance"                  # balla a ritmo con le note
         if not self.sprites.has(form, anim):
-            anim = "idle"
+            anim = ANIM_FALLBACK.get(anim, "idle")
+            if not self.sprites.has(form, anim):
+                anim = "idle"
         return form, anim
 
     def _fixed_frame(self) -> int | None:
@@ -957,7 +980,8 @@ class Actor:
             overlays.append("zzz")
         if self.overlay is not None:
             overlays.append(self.overlay.obj)
-        elif anim_name == "happy" and self.dancing() and now % DANCE_HEART[0] < DANCE_HEART[1]:
+        elif anim_name in ("happy", "dance") and self.dancing() \
+                and now % DANCE_HEART[0] < DANCE_HEART[1]:
             overlays.append("heart")
         for name in overlays:
             o = self.sprites.objects.get(name)
